@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 extension ItemStatus {
     var tint: Color {
@@ -46,7 +47,11 @@ struct ItemGlyph: View {
     var size: CGFloat = 40
 
     var body: some View {
-        Image(systemName: symbol)
+        #if DEBUG
+        // A missing SF Symbol renders as nothing, with no crash — catch it while developing.
+        assert(UIImage(systemName: symbol) != nil, "Unknown SF Symbol: \(symbol)")
+        #endif
+        return Image(systemName: symbol)
             .font(.system(size: size * 0.44, weight: .semibold))
             .foregroundStyle(tint)
             .frame(width: size, height: size)

@@ -17,8 +17,8 @@ it lives inside a list you actually revisit.
 
 ## Features
 
-- **53 presets** across 9 categories, each with a realistic replacement interval
-  and a one-line reason.
+- **53 presets** across 9 categories, each with a realistic replacement interval,
+  a one-line reason, and a purpose-matched SF Symbol.
 - **Status grouping** — Overdue / Due soon (≤30 days) / On track / No schedule.
 - **Swipe to replace** or **Replace now** on the detail screen; every replacement
   is appended to the item's history.
@@ -77,9 +77,18 @@ Debug builds accept launch arguments for screenshots and manual testing:
 xcrun simctl launch booted com.sohel.replaceit -demo            # seed sample items
 xcrun simctl launch booted com.sohel.replaceit -demo -demo-open "Car seat"
 xcrun simctl launch booted com.sohel.replaceit -demo -demo-add -demo-edit
+xcrun simctl launch booted com.sohel.replaceit -demo -demo-add -demo-search "wiper"
 ```
 
 These are compiled out of release builds.
+
+## Icons
+
+Every SF Symbol is a real iOS symbol available at or below the iOS 18 deployment
+target (checked against the iOS `CoreGlyphs` `name_availability` catalog: 49
+symbols, 0 missing). Debug builds also assert on unknown symbol names in
+`ItemGlyph`, because a missing SF Symbol renders as an invisible icon instead of
+failing the build.
 
 ## Known limits
 

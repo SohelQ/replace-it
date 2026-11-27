@@ -79,6 +79,9 @@ struct AddItemView: View {
             }
             #if DEBUG
             .onAppear {
+                if let term = DemoSeed.presetSearch, searchText.isEmpty {
+                    searchText = term
+                }
                 if DemoSeed.hasFlag("-demo-edit"), editingPreset == nil {
                     editingPreset = ItemPreset.all.first { $0.id == "car-seat" }
                 }

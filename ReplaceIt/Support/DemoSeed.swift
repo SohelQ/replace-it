@@ -13,6 +13,10 @@ enum DemoSeed {
         value(after: "-demo-open")
     }
 
+    static var presetSearch: String? {
+        value(after: "-demo-search")
+    }
+
     static func hasFlag(_ flag: String) -> Bool {
         ProcessInfo.processInfo.arguments.contains(flag)
     }
