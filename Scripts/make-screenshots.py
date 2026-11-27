@@ -86,9 +86,9 @@ for slug, title, sub in SCREENS:
     compose(f"{SHOTS}/phone-{slug}.png",
             f"{ROOT}/AppStore/Screenshots/6.9-inch/{slug}.png",
             (1320, 2868), 1180, title, sub, 150, 84, 42, 44,
-            (sheet_crop_phone := 212) if slug in SHEET_CROPS else 0)
+            212 if slug in SHEET_CROPS else 0)
     compose(f"{SHOTS}/pad-{slug}.png",
             f"{ROOT}/AppStore/Screenshots/iPad-13-inch/{slug}.png",
             (2064, 2752), 1760, title, sub, 165, 108, 52, 52,
-            110 + (SHEET_CROPS.get(slug, 0) ))
+            110 + SHEET_CROPS.get(slug, 0))
 print("screenshots written to AppStore/Screenshots/")
