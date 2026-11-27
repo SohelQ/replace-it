@@ -79,6 +79,13 @@ simulator required:
 ./Checks/check.sh
 ```
 
+## Support & privacy
+
+Hosted on GitHub Pages from `github.com/SohelQ/replace-it`:
+
+- Support — https://sohelq.github.io/replace-it/
+- Privacy policy — https://sohelq.github.io/replace-it/privacy.html
+
 ## Release
 
 Bundle ID `com.jupy.replaceit`, team `362D29XK4F` (Jupy LLC), automatic signing.
