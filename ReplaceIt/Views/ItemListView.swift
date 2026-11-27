@@ -112,14 +112,51 @@ struct ItemListView: View {
     }
 
     private var emptyState: some View {
-        ContentUnavailableView {
-            Label("Nothing tracked yet", systemImage: "arrow.triangle.2.circlepath")
-        } description: {
-            Text("Add the things in your home that quietly wear out — filters, alarms, blades, car seats.")
-        } actions: {
-            Button("Add your first item") { showingAdd = true }
-                .buttonStyle(.borderedProminent)
+        VStack(spacing: 22) {
+            ZStack {
+                Circle()
+                    .fill(
+                        LinearGradient(
+                            colors: [Color.accentColor.opacity(0.22), Color.accentColor.opacity(0.05)],
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        )
+                    )
+                    .frame(width: 104, height: 104)
+                LifecycleRing(fraction: 0.72, tint: .accentColor, lineWidth: 5)
+                    .frame(width: 76, height: 76)
+                Image(systemName: "arrow.triangle.2.circlepath")
+                    .font(.system(size: 26, weight: .semibold))
+                    .foregroundStyle(.tint)
+            }
+
+            VStack(spacing: 6) {
+                Text("Nothing tracked yet")
+                    .font(.title3.weight(.semibold))
+                Text("Add the things in your home that quietly wear out — filters, alarms, blades, car seats.")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal, 40)
+            }
+
+            Button {
+                showingAdd = true
+            } label: {
+                Label("Add your first item", systemImage: "plus")
+                    .font(.headline)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 6)
+            }
+            .buttonStyle(.borderedProminent)
+            .buttonBorderShape(.roundedRectangle(radius: 16))
+            .controlSize(.large)
+            .shadow(color: Color.accentColor.opacity(0.28), radius: 14, y: 8)
+            .padding(.horizontal, 44)
+            .padding(.top, 2)
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .padding(.bottom, 40)
     }
 
     private func replace(_ item: TrackedItem) {

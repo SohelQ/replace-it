@@ -17,6 +17,11 @@ enum DemoSeed {
         value(after: "-demo-search")
     }
 
+    /// `-demo-edit <preset-id>` opens that preset in the editor (defaults to the car seat).
+    static var editPresetID: String? {
+        value(after: "-demo-edit") ?? "car-seat"
+    }
+
     static func hasFlag(_ flag: String) -> Bool {
         ProcessInfo.processInfo.arguments.contains(flag)
     }

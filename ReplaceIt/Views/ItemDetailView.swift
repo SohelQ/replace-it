@@ -40,17 +40,16 @@ struct ItemDetailView: View {
             }
 
             Section {
-                Button {
-                    replaceNow()
-                } label: {
-                    HStack {
-                        Spacer()
-                        Label("Replace now", systemImage: "arrow.triangle.2.circlepath")
-                            .font(.headline)
-                        Spacer()
-                    }
+                Button(action: replaceNow) {
+                    Label("Replace now", systemImage: "arrow.triangle.2.circlepath")
+                        .font(.headline)
+                        .frame(maxWidth: .infinity)
                 }
-                .listRowBackground(Color.accentColor.opacity(0.12))
+                .buttonStyle(.borderedProminent)
+                .buttonBorderShape(.roundedRectangle(radius: 14))
+                .controlSize(.large)
+                .listRowInsets(EdgeInsets(top: 6, leading: 0, bottom: 6, trailing: 0))
+                .listRowBackground(Color.clear)
             }
 
             Section {

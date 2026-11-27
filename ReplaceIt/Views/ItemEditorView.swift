@@ -6,6 +6,7 @@ struct ItemEditorView: View {
     @Environment(\.dismiss) private var dismiss
 
     private let existing: TrackedItem?
+    private let preset: ItemPreset?
 
     @State private var name: String
     @State private var category: ItemCategory
@@ -25,6 +26,7 @@ struct ItemEditorView: View {
 
     init(existing: TrackedItem? = nil, preset: ItemPreset? = nil) {
         self.existing = existing
+        self.preset = preset
 
         if let item = existing {
             let best = IntervalUnit.best(for: item.intervalDays)
@@ -79,21 +81,23 @@ struct ItemEditorView: View {
 
                 Section {
                     Toggle("Repeats", isOn: $repeats.animation())
+                        .tint(.accentColor)
                     if repeats {
                         Stepper(value: $intervalValue, in: 1...99) {
                             HStack {
                                 Text("Every")
+                                Spacer()
                                 Text("\(intervalValue)")
                                     .monospacedDigit()
-                                Picker("Unit", selection: $intervalUnit) {
-                                    ForEach(IntervalUnit.allCases) { unit in
-                                        Text(unit.title).tag(unit)
-                                    }
-                                }
-                                .labelsHidden()
-                                .pickerStyle(.menu)
+                                    .foregroundStyle(.secondary)
                             }
                         }
+                        Picker("Unit", selection: $intervalUnit) {
+                            ForEach(IntervalUnit.allCases) { unit in
+                                Text(unit.rawValue.capitalized).tag(unit)
+                            }
+                        }
+                        .pickerStyle(.segmented)
                     }
                     DatePicker("Last replaced", selection: $lastReplacedAt, in: ...Date.now, displayedComponents: .date)
                 } header: {
@@ -106,6 +110,7 @@ struct ItemEditorView: View {
 
                 Section {
                     Toggle("Tracks an expiry date", isOn: $tracksExpiry.animation())
+                        .tint(.accentColor)
                     if tracksExpiry {
                         DatePicker("Manufactured", selection: $manufactureDate, in: ...Date.now, displayedComponents: .date)
                         Picker("Safe life", selection: $expiryYears) {
@@ -144,6 +149,9 @@ struct ItemEditorView: View {
                     TextField("Add a note", text: $notes, axis: .vertical)
                         .lineLimit(2...5)
                 }
+            }
+            .onChange(of: category) { _, newCategory in
+                if preset == nil { symbolName = newCategory.symbol }
             }
             .navigationTitle(existing == nil ? "New Item" : "Edit Item")
             .navigationBarTitleDisplayMode(.inline)
@@ -191,7 +199,9 @@ struct ItemEditorView: View {
         item.childName = tracksExpiry ? childName : ""
         item.childHeightCm = tracksExpiry ? childHeight : 0
         item.childWeightKg = tracksExpiry ? childWeight : 0
-        if item.history.isEmpty { item.history = [lastReplacedAt] }
+        if existing == nil || item.history.isEmpty {
+            item.history = [lastReplacedAt]
+        }
 
         try? context.save()
 
