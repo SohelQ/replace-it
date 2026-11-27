@@ -69,6 +69,24 @@ simulator required:
 ./Checks/check.sh
 ```
 
+## Release
+
+Bundle ID `com.jupy.replaceit`, team `362D29XK4F` (Jupy LLC), automatic signing.
+Export compliance is declared in the build settings (`ITSAppUsesNonExemptEncryption = NO`)
+and a privacy manifest is bundled.
+
+```bash
+xcodebuild -project "Replace It.xcodeproj" -scheme "Replace It" -configuration Release \
+  -destination 'generic/platform=iOS' -archivePath build/ReplaceIt.xcarchive \
+  -allowProvisioningUpdates archive          # archive + register App ID/profile
+
+./Scripts/upload.sh                          # export and upload to App Store Connect
+```
+
+Uploading requires an app record for the bundle ID to exist in App Store Connect;
+Apple has no API to create one. After upload, the build appears under TestFlight
+once processing finishes (usually 5–15 minutes).
+
 ## Sample data
 
 Debug builds accept launch arguments for screenshots and manual testing:
