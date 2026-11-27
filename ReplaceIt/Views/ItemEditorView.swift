@@ -204,6 +204,7 @@ struct ItemEditorView: View {
         }
 
         try? context.save()
+        WidgetBridge.refresh(from: (try? context.fetch(FetchDescriptor<TrackedItem>())) ?? [])
 
         Task {
             await NotificationScheduler.shared.requestAuthorization()

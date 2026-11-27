@@ -39,6 +39,14 @@ struct ItemDetailView: View {
                     .lineLimit(2...6)
             }
 
+            if item.history.count > 1 {
+                Section("History") {
+                    ForEach(Array(item.history.sorted(by: >).prefix(8).enumerated()), id: \.offset) { _, date in
+                        LabeledContent(Fmt.shortDate(date), value: Fmt.ago(date))
+                    }
+                }
+            }
+
             Section {
                 Button(action: replaceNow) {
                     Label("Replace now", systemImage: "arrow.triangle.2.circlepath")
@@ -179,6 +187,8 @@ struct ItemDetailView: View {
     private func replaceNow() {
         item.markReplaced()
         try? context.save()
+        let all = (try? context.fetch(FetchDescriptor<TrackedItem>())) ?? []
+        WidgetBridge.refresh(from: all)
         Task { await NotificationScheduler.shared.reschedule(for: item) }
     }
 }

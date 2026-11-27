@@ -30,12 +30,20 @@ it lives inside a list you actually revisit.
 - **Notifications** 14 days before and on the due date, rescheduled on every
   change.
 - Dark mode, Dynamic Type, and iPad support.
+- **Widgets** — home screen small/medium and lock screen circular/rectangular,
+  fed by a snapshot shared through an App Group (`group.com.jupy.replaceit`).
+- **App Intents / Siri** — "What's due in Replace It", "Replace what's due in
+  Replace It", plus a `Replace Item` shortcut action.
+- **Spotlight** — every tracked item is indexed and opens straight to its detail.
+- **Insights** — tracked/overdue/due-soon counts, replacements logged in the last
+  90 days, a monthly replacement chart, and an attention list.
 
 ## Structure
 
 ```
 Replace It.xcodeproj          Hand-written project; sources use a synchronized folder
 ReplaceIt/
+  ReplaceIt.entitlements -> Config/  (App Group, shared with the widget)
   ReplaceItApp.swift          App entry, ModelContainer, notification delegate
   Models/TrackedItem.swift    SwiftData model + due-date/status math
   Models/Presets.swift        Preset catalog
@@ -45,6 +53,8 @@ ReplaceIt/
   Support/Theme.swift         Status colors, lifecycle ring, icon tile
   Support/DemoSeed.swift      DEBUG-only sample data
   Views/                      List, row, detail, editor, preset browser, settings
+ReplaceItWidgets/             WidgetKit extension (own target)
+Config/                       Info.plist + entitlements kept out of the synced folders
 Checks/                       Headless logic assertions (see below)
 ```
 

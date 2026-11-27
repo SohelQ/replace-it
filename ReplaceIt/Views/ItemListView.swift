@@ -1,5 +1,6 @@
-import SwiftUI
+import CoreSpotlight
 import SwiftData
+import SwiftUI
 
 struct ItemListView: View {
     @Environment(\.modelContext) private var context
@@ -8,6 +9,7 @@ struct ItemListView: View {
 
     @State private var showingAdd = false
     @State private var showingSettings = false
+    @State private var showingInsights = false
     @State private var searchText = ""
     @State private var path = NavigationPath()
 
@@ -62,6 +64,11 @@ struct ItemListView: View {
                     }
                 }
                 ToolbarItem(placement: .topBarTrailing) {
+                    Button { showingInsights = true } label: {
+                        Label("Insights", systemImage: "chart.bar.xaxis")
+                    }
+                }
+                ToolbarItem(placement: .topBarTrailing) {
                     Button { showingAdd = true } label: {
                         Label("Add item", systemImage: "plus")
                     }
@@ -69,6 +76,13 @@ struct ItemListView: View {
             }
             .sheet(isPresented: $showingAdd) { AddItemView() }
             .sheet(isPresented: $showingSettings) { SettingsView() }
+            .sheet(isPresented: $showingInsights) { InsightsView() }
+            .onContinueUserActivity(CSSearchableItemActionType) { activity in
+                guard let raw = activity.userInfo?[CSSearchableItemActivityIdentifier] as? String,
+                      let id = UUID(uuidString: raw),
+                      let item = allItems.first(where: { $0.id == id }) else { return }
+                path.append(item)
+            }
             #if DEBUG
             .onAppear {
                 guard DemoSeed.isRequested else { return }
@@ -77,6 +91,9 @@ struct ItemListView: View {
                 }
                 if DemoSeed.hasFlag("-demo-add") {
                     showingAdd = true
+                }
+                if DemoSeed.hasFlag("-demo-insights") {
+                    showingInsights = true
                 }
             }
             #endif
@@ -162,6 +179,7 @@ struct ItemListView: View {
     private func replace(_ item: TrackedItem) {
         item.markReplaced()
         try? context.save()
+        WidgetBridge.refresh(from: allItems)
         Task { await NotificationScheduler.shared.reschedule(for: item) }
     }
 
@@ -169,5 +187,6 @@ struct ItemListView: View {
         NotificationScheduler.shared.cancel(for: item)
         context.delete(item)
         try? context.save()
+        WidgetBridge.refresh(from: allItems)
     }
 }

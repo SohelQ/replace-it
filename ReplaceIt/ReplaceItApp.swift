@@ -4,15 +4,12 @@ import UserNotifications
 
 @main
 struct ReplaceItApp: App {
+    @Environment(\.scenePhase) private var scenePhase
     private let container: ModelContainer
     private let notificationDelegate = NotificationDelegate()
 
     init() {
-        do {
-            container = try ModelContainer(for: TrackedItem.self)
-        } catch {
-            fatalError("Could not create the data store: \(error)")
-        }
+        container = Storage.shared
         UNUserNotificationCenter.current().delegate = notificationDelegate
     }
 
@@ -21,5 +18,10 @@ struct ReplaceItApp: App {
             ItemListView()
         }
         .modelContainer(container)
+        .onChange(of: scenePhase) { _, phase in
+            guard phase == .active else { return }
+            let items = (try? container.mainContext.fetch(FetchDescriptor<TrackedItem>())) ?? []
+            WidgetBridge.refresh(from: items)
+        }
     }
 }
