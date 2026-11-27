@@ -16,3 +16,6 @@ xcuserdata/
 
 # Editors
 .idea/
+
+# Generated App Store screenshots (rebuild with Scripts/make-screenshots.py)
+AppStore/
