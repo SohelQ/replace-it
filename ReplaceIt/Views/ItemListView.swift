@@ -154,7 +154,7 @@ struct ItemListView: View {
             .background {
                 if selected {
                     Capsule().fill(LinearGradient(colors: [tint.mix(with: .white, by: 0.2), tint.mix(with: .black, by: 0.2)], startPoint: .top, endPoint: .bottom))
-                        .shadow(color: tint.opacity(0.5), radius: 8, y: 4)
+                        .shadow(color: tint.opacity(0.28), radius: 6, y: 3)
                 } else {
                     Capsule().fill(.regularMaterial)
                         .overlay(Capsule().strokeBorder(Color.primary.opacity(0.08), lineWidth: 1))
@@ -190,20 +190,20 @@ struct ItemListView: View {
             shape.fill(Brand.gradient)
                 .overlay(alignment: .topLeading) {
                     Circle()
-                        .fill(Color.white.opacity(0.14))
+                        .fill(Color.white.opacity(0.09))
                         .frame(width: 190, height: 190)
                         .offset(x: -70, y: -90)
                 }
                 .overlay(alignment: .bottomTrailing) {
                     Circle()
-                        .fill(Brand.cyan.opacity(0.30))
+                        .fill(Brand.cyan.opacity(0.14))
                         .frame(width: 150, height: 150)
                         .blur(radius: 24)
                         .offset(x: 40, y: 50)
                 }
                 .clipShape(shape)
                 .overlay {
-                    shape.fill(LinearGradient(colors: [.white.opacity(0.28), .clear], startPoint: .top, endPoint: .center))
+                    shape.fill(LinearGradient(colors: [.white.opacity(0.16), .clear], startPoint: .top, endPoint: .center))
                 }
                 .overlay {
                     shape.strokeBorder(
@@ -211,7 +211,7 @@ struct ItemListView: View {
                         lineWidth: 1.2
                     )
                 }
-                .shadow(color: Brand.indigo.opacity(0.5), radius: 22, y: 14)
+                .shadow(color: Brand.indigo.opacity(0.28), radius: 18, y: 10)
         }
     }
 
@@ -227,7 +227,7 @@ struct ItemListView: View {
                 .frame(minWidth: 24)
                 .padding(.vertical, 3)
                 .background(tint.gradient, in: Capsule())
-                .shadow(color: tint.opacity(0.6), radius: 5, y: 2)
+                .shadow(color: tint.opacity(0.3), radius: 4, y: 2)
         }
     }
 

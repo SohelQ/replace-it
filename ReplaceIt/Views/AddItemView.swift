@@ -106,7 +106,7 @@ struct AddItemView: View {
     private var customCard: some View {
         Button { showingCustomEditor = true } label: {
             HStack(spacing: 14) {
-                ItemGlyph(symbol: "wand.and.stars", tint: Color(hex: 0xB79BFF), size: 54)
+                ItemGlyph(symbol: "wand.and.stars", tint: Color(hex: 0x98A1EC), size: 54)
                 VStack(alignment: .leading, spacing: 3) {
                     Text("Create custom item")
                         .font(.headline)
@@ -127,15 +127,15 @@ struct AddItemView: View {
                 let shape = RoundedRectangle(cornerRadius: 26, style: .continuous)
                 shape.fill(Brand.gradient)
                     .overlay(alignment: .topTrailing) {
-                        Circle().fill(.white.opacity(0.13)).frame(width: 150, height: 150).offset(x: 40, y: -70)
+                        Circle().fill(.white.opacity(0.09)).frame(width: 150, height: 150).offset(x: 40, y: -70)
                     }
                     .overlay(alignment: .bottomLeading) {
-                        Circle().fill(Brand.cyan.opacity(0.28)).frame(width: 120, height: 120).blur(radius: 22).offset(x: -30, y: 50)
+                        Circle().fill(Brand.cyan.opacity(0.14)).frame(width: 120, height: 120).blur(radius: 22).offset(x: -30, y: 50)
                     }
                     .clipShape(shape)
-                    .overlay { shape.fill(LinearGradient(colors: [.white.opacity(0.26), .clear], startPoint: .top, endPoint: .center)) }
+                    .overlay { shape.fill(LinearGradient(colors: [.white.opacity(0.16), .clear], startPoint: .top, endPoint: .center)) }
                     .overlay { shape.strokeBorder(LinearGradient(colors: [.white.opacity(0.7), .white.opacity(0.05)], startPoint: .top, endPoint: .bottom), lineWidth: 1.2) }
-                    .shadow(color: Brand.indigo.opacity(0.45), radius: 18, y: 10)
+                    .shadow(color: Brand.indigo.opacity(0.26), radius: 14, y: 8)
             }
         }
         .buttonStyle(.plain)
@@ -156,7 +156,7 @@ struct AddItemView: View {
             .background {
                 if selected {
                     Capsule().fill(LinearGradient(colors: [tint.mix(with: .white, by: 0.2), tint.mix(with: .black, by: 0.2)], startPoint: .top, endPoint: .bottom))
-                        .shadow(color: tint.opacity(0.5), radius: 8, y: 4)
+                        .shadow(color: tint.opacity(0.28), radius: 6, y: 3)
                 } else {
                     Capsule().fill(.regularMaterial)
                         .overlay(Capsule().strokeBorder(Color.primary.opacity(0.08), lineWidth: 1))

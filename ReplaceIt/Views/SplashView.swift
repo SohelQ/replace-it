@@ -30,7 +30,7 @@ struct SplashView: View {
             VStack(spacing: 26) {
                 ZStack {
                     Circle()
-                        .fill(RadialGradient(colors: [Brand.violet.opacity(0.65), .clear], center: .center, startRadius: 0, endRadius: 150))
+                        .fill(RadialGradient(colors: [Brand.violet.opacity(0.3), .clear], center: .center, startRadius: 0, endRadius: 150))
                         .frame(width: 300, height: 300)
                         .scaleEffect(landed ? 1 : 0.4)
                         .opacity(landed ? 1 : 0)
@@ -54,7 +54,7 @@ struct SplashView: View {
                                 .blendMode(.plusLighter)
                                 .clipShape(RoundedRectangle(cornerRadius: 34, style: .continuous))
                         }
-                        .shadow(color: Brand.indigo.opacity(0.8), radius: 36, y: 20)
+                        .shadow(color: Brand.indigo.opacity(0.45), radius: 30, y: 18)
                         .scaleEffect(landed ? 1 : 0.55)
                         .rotation3DEffect(.degrees(landed ? 0 : -35), axis: (x: 1, y: 0.4, z: 0), perspective: 0.6)
                         .opacity(landed ? 1 : 0)

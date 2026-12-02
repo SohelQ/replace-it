@@ -30,14 +30,14 @@ extension Color {
 
 /// Indigo → violet brand with a cyan spark. Same family as the app icon.
 enum Brand {
-    static let indigo = Color(hex: 0x5B50F8)
-    static let violet = Color(hex: 0x8B5CF6)
-    static let cyan = Color(hex: 0x2DD4F0)
-    static let ink = Color(hex: 0x080A22)
-    static let night = Color(hex: 0x15123F)
+    static let indigo = Color(hex: 0x4F5BD5)
+    static let violet = Color(hex: 0x7A82DB)
+    static let cyan = Color(hex: 0x62B6D2)
+    static let ink = Color(hex: 0x0C0E1E)
+    static let night = Color(hex: 0x161A33)
 
     static let gradient = LinearGradient(
-        colors: [Color(hex: 0x4F46F0), Color(hex: 0x7C5CF5), Color(hex: 0x9B6CFF)],
+        colors: [Color(hex: 0x3F4BB8), Color(hex: 0x5560CC), Color(hex: 0x6C74DA)],
         startPoint: .topLeading,
         endPoint: .bottomTrailing
     )
@@ -47,16 +47,16 @@ extension ItemCategory {
     /// Each category owns a hue so icons read at a glance.
     var tint: Color {
         switch self {
-        case .filters: Color(hex: 0x1FC8E8)
-        case .personal: Color(hex: 0xF16AB0)
-        case .safety: Color(hex: 0xFF5D5D)
-        case .kitchen: Color(hex: 0xFFA02E)
-        case .kids: Color(hex: 0xA07CFF)
-        case .car: Color(hex: 0x4C8DFF)
-        case .pets: Color(hex: 0xD98A52)
-        case .tech: Color(hex: 0x6C6CF5)
-        case .outdoor: Color(hex: 0x2DCB7E)
-        case .other: Color(hex: 0x8C93B8)
+        case .filters: Color(hex: 0x3FA3BF)
+        case .personal: Color(hex: 0xC4688F)
+        case .safety: Color(hex: 0xD0615C)
+        case .kitchen: Color(hex: 0xD6923E)
+        case .kids: Color(hex: 0x8B7BCB)
+        case .car: Color(hex: 0x4F7CCB)
+        case .pets: Color(hex: 0xB47C58)
+        case .tech: Color(hex: 0x6169C4)
+        case .outdoor: Color(hex: 0x4AA67B)
+        case .other: Color(hex: 0x8A91A8)
         }
     }
 }
@@ -64,10 +64,10 @@ extension ItemCategory {
 extension ItemStatus {
     var tint: Color {
         switch self {
-        case .overdue: Color(hex: 0xFF4D6D)
-        case .dueSoon: Color(hex: 0xFF9F1C)
-        case .ok: Color(hex: 0x19C48A)
-        case .unscheduled: Color(hex: 0x8C93B8)
+        case .overdue: Color(hex: 0xD65C63)
+        case .dueSoon: Color(hex: 0xE0983B)
+        case .ok: Color(hex: 0x3DAA84)
+        case .unscheduled: Color(hex: 0x8A91A8)
         }
     }
 
@@ -93,20 +93,20 @@ struct AppBackground: View {
             LinearGradient(
                 colors: dark
                     ? [Brand.ink, Brand.night]
-                    : [Color(hex: 0xF7F6FF), Color(hex: 0xE9E7FF)],
+                    : [Color(hex: 0xF6F7FB), Color(hex: 0xEBEDF5)],
                 startPoint: .top,
                 endPoint: .bottom
             )
             Circle()
                 .fill(RadialGradient(
-                    colors: [Brand.violet.opacity(dark ? 0.38 : 0.26), .clear],
+                    colors: [Brand.violet.opacity(dark ? 0.15 : 0.09), .clear],
                     center: .center, startRadius: 0, endRadius: 230
                 ))
                 .frame(width: 460, height: 460)
                 .offset(x: 150, y: -300)
             Circle()
                 .fill(RadialGradient(
-                    colors: [Brand.cyan.opacity(dark ? 0.20 : 0.16), .clear],
+                    colors: [Brand.cyan.opacity(dark ? 0.07 : 0.06), .clear],
                     center: .center, startRadius: 0, endRadius: 200
                 ))
                 .frame(width: 400, height: 400)
@@ -133,7 +133,7 @@ struct CardSurface: ViewModifier {
                         LinearGradient(
                             colors: dark
                                 ? [Color.white.opacity(0.11), Color.white.opacity(0.05)]
-                                : [Color.white, Color(hex: 0xF4F2FF)],
+                                : [Color.white, Color(hex: 0xF6F7FB)],
                             startPoint: .top,
                             endPoint: .bottom
                         )
@@ -143,15 +143,15 @@ struct CardSurface: ViewModifier {
                             LinearGradient(
                                 colors: dark
                                     ? [Color.white.opacity(0.30), Color.white.opacity(0.04)]
-                                    : [Color.white, Brand.indigo.opacity(0.10)],
+                                    : [Color.white, Brand.indigo.opacity(0.05)],
                                 startPoint: .top,
                                 endPoint: .bottom
                             ),
                             lineWidth: 1
                         )
                     }
-                    .shadow(color: (dark ? Color.black : Brand.indigo).opacity(dark ? 0.45 : 0.14), radius: 18, y: 10)
-                    .shadow(color: (dark ? Color.black : Brand.indigo).opacity(dark ? 0.25 : 0.06), radius: 2, y: 1)
+                    .shadow(color: (dark ? Color.black : Brand.indigo).opacity(dark ? 0.40 : 0.07), radius: 16, y: 8)
+                    .shadow(color: (dark ? Color.black : Brand.indigo).opacity(dark ? 0.22 : 0.05), radius: 2, y: 1)
             }
     }
 }
@@ -186,7 +186,7 @@ struct RowFill: View {
 
 /// Glossy gradient call-to-action with a coloured glow and a press-in.
 struct PrimaryButtonStyle: ButtonStyle {
-    var tint: [Color] = [Color(hex: 0x4F46F0), Color(hex: 0x8B5CF6)]
+    var tint: [Color] = [Color(hex: 0x4452C4), Color(hex: 0x646FD6)]
     @Environment(\.isEnabled) private var isEnabled
 
     func makeBody(configuration: Configuration) -> some View {
@@ -200,7 +200,7 @@ struct PrimaryButtonStyle: ButtonStyle {
                 shape.fill(LinearGradient(colors: tint, startPoint: .topLeading, endPoint: .bottomTrailing))
                     .overlay {
                         shape.fill(LinearGradient(
-                            colors: [Color.white.opacity(0.32), Color.white.opacity(0)],
+                            colors: [Color.white.opacity(0.2), Color.white.opacity(0)],
                             startPoint: .top, endPoint: .center
                         ))
                     }
@@ -212,7 +212,7 @@ struct PrimaryButtonStyle: ButtonStyle {
                         )
                     }
             }
-            .shadow(color: tint[0].opacity(configuration.isPressed ? 0.25 : 0.5), radius: configuration.isPressed ? 8 : 16, y: configuration.isPressed ? 3 : 9)
+            .shadow(color: tint[0].opacity(configuration.isPressed ? 0.15 : 0.32), radius: configuration.isPressed ? 6 : 12, y: configuration.isPressed ? 2 : 7)
             .scaleEffect(configuration.isPressed ? 0.97 : 1)
             .opacity(isEnabled ? 1 : 0.5)
             .animation(.spring(response: 0.25, dampingFraction: 0.7), value: configuration.isPressed)
@@ -266,25 +266,25 @@ struct ItemGlyph: View {
         #endif
         let radius = size * 0.31
         let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
-        let light = tint.mix(with: .white, by: 0.38)
-        let deep = tint.mix(with: Color(hex: 0x2A1B8A), by: 0.38).mix(with: .black, by: 0.10)
+        let light = tint.mix(with: .white, by: 0.2)
+        let deep = tint.mix(with: Color(hex: 0x1B2250), by: 0.30).mix(with: .black, by: 0.06)
         return ZStack {
             shape.fill(
                 LinearGradient(colors: [light, tint, deep], startPoint: .topLeading, endPoint: .bottomTrailing)
             )
             // soft inner glow along the bottom
             shape.fill(
-                RadialGradient(colors: [light.opacity(0.55), .clear], center: .bottomTrailing, startRadius: 0, endRadius: size * 0.8)
+                RadialGradient(colors: [light.opacity(0.28), .clear], center: .bottomTrailing, startRadius: 0, endRadius: size * 0.8)
             )
             // glass highlight cap
             shape
-                .fill(LinearGradient(colors: [Color.white.opacity(0.55), Color.white.opacity(0.0)], startPoint: .top, endPoint: .center))
+                .fill(LinearGradient(colors: [Color.white.opacity(0.36), Color.white.opacity(0.0)], startPoint: .top, endPoint: .center))
                 .padding(size * 0.035)
                 .mask(alignment: .top) { Rectangle().frame(height: size * 0.52) }
             // bevel rim
             shape.strokeBorder(
                 LinearGradient(
-                    colors: [Color.white.opacity(0.85), Color.white.opacity(0.08), Color.white.opacity(0.35)],
+                    colors: [Color.white.opacity(0.6), Color.white.opacity(0.06), Color.white.opacity(0.22)],
                     startPoint: .top, endPoint: .bottom
                 ),
                 lineWidth: max(1, size * 0.02)
@@ -304,7 +304,7 @@ struct ItemGlyph: View {
             .symbolRenderingMode(.hierarchical)
         }
         .frame(width: size, height: size)
-        .shadow(color: deep.opacity(0.55), radius: size * 0.22, y: size * 0.16)
+        .shadow(color: deep.opacity(0.32), radius: size * 0.2, y: size * 0.14)
         .shadow(color: .black.opacity(0.12), radius: 1, y: 1)
     }
 }

@@ -64,7 +64,7 @@ struct OnboardingView: View {
                 } label: {
                     Text(page < pages.count - 1 ? "Continue" : "Get started")
                 }
-                .buttonStyle(PrimaryButtonStyle(tint: [Color(hex: 0x6E63FF), Color(hex: 0xA066FF)]))
+                .buttonStyle(PrimaryButtonStyle(tint: [Color(hex: 0x4A57CC), Color(hex: 0x6B75DE)]))
                 .padding(.horizontal, 24)
                 .padding(.bottom, 12)
             }
@@ -80,7 +80,7 @@ struct OnboardingView: View {
             Spacer(minLength: 0)
             ZStack {
                 Circle()
-                    .fill(RadialGradient(colors: [Brand.violet.opacity(0.55), .clear], center: .center, startRadius: 0, endRadius: 160))
+                    .fill(RadialGradient(colors: [Brand.violet.opacity(0.22), .clear], center: .center, startRadius: 0, endRadius: 160))
                     .frame(width: 320, height: 320)
                 ItemGlyph(symbol: page.glyphs[0].0, tint: page.glyphs[0].1, size: 92)
                     .rotation3DEffect(.degrees(float ? 14 : 6), axis: (x: 1, y: 1, z: 0))

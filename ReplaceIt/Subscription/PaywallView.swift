@@ -74,7 +74,7 @@ struct PaywallView: View {
                         if let message = store.message {
                             Text(message)
                                 .font(.footnote)
-                                .foregroundStyle(Color(hex: 0xFFB4C0))
+                                .foregroundStyle(Color(hex: 0xE8A0A8))
                                 .multilineTextAlignment(.center)
                                 .padding(.top, 14)
                         }
@@ -97,7 +97,7 @@ struct PaywallView: View {
                         }
                         .frame(height: 22)
                     }
-                    .buttonStyle(PrimaryButtonStyle(tint: [Color(hex: 0x6E63FF), Color(hex: 0xA066FF)]))
+                    .buttonStyle(PrimaryButtonStyle(tint: [Color(hex: 0x4A57CC), Color(hex: 0x6B75DE)]))
                     .disabled(store.isBusy)
 
                     HStack(spacing: 18) {
@@ -157,7 +157,7 @@ struct PaywallView: View {
         ZStack {
             Circle()
                 .fill(RadialGradient(
-                    colors: [Brand.cyan.opacity(0.45), Brand.violet.opacity(0.25), .clear],
+                    colors: [Brand.cyan.opacity(0.2), Brand.violet.opacity(0.14), .clear],
                     center: .center, startRadius: 0, endRadius: 130
                 ))
                 .frame(width: 260, height: 260)
@@ -166,11 +166,11 @@ struct PaywallView: View {
                 .rotation3DEffect(.degrees(float ? 16 : 6), axis: (x: 1, y: 1, z: 0))
                 .offset(x: -78, y: float ? 24 : 32)
 
-            ItemGlyph(symbol: "car.side.fill", tint: Color(hex: 0xFF9F1C), size: 62)
+            ItemGlyph(symbol: "car.side.fill", tint: Color(hex: 0xD6923E), size: 62)
                 .rotation3DEffect(.degrees(float ? -14 : -6), axis: (x: 1, y: -1, z: 0))
                 .offset(x: 80, y: float ? 18 : 28)
 
-            ItemGlyph(symbol: "battery.100", tint: Color(hex: 0x19C48A), size: 52)
+            ItemGlyph(symbol: "battery.100", tint: Color(hex: 0x3DAA84), size: 52)
                 .rotation3DEffect(.degrees(float ? 12 : 4), axis: (x: -1, y: 1, z: 0))
                 .offset(x: 6, y: float ? -66 : -58)
 
@@ -191,7 +191,7 @@ struct PaywallView: View {
                     .shadow(color: .black.opacity(0.3), radius: 4, y: 3)
             }
             .frame(width: 112, height: 112)
-            .shadow(color: Brand.indigo.opacity(0.7), radius: 26, y: 16)
+            .shadow(color: Brand.indigo.opacity(0.4), radius: 22, y: 14)
             .rotation3DEffect(.degrees(float ? 8 : -8), axis: (x: 0, y: 1, z: 0), perspective: 0.6)
             .offset(y: float ? -4 : 4)
         }
@@ -259,7 +259,7 @@ private struct PlanCard: View {
                             lineWidth: isSelected ? 2 : 1
                         )
                     }
-                    .shadow(color: isSelected ? Brand.violet.opacity(0.5) : .clear, radius: 16, y: 6)
+                    .shadow(color: isSelected ? Brand.violet.opacity(0.28) : .clear, radius: 14, y: 6)
             }
             .overlay(alignment: .topTrailing) {
                 if let badge {
@@ -269,10 +269,10 @@ private struct PlanCard: View {
                         .padding(.horizontal, 9)
                         .padding(.vertical, 4)
                         .background(
-                            LinearGradient(colors: [Color(hex: 0xFF9F1C), Color(hex: 0xFF5D8F)], startPoint: .leading, endPoint: .trailing),
+                            LinearGradient(colors: [Color(hex: 0xDDA24F), Color(hex: 0xCF6A78)], startPoint: .leading, endPoint: .trailing),
                             in: Capsule()
                         )
-                        .shadow(color: Color(hex: 0xFF5D8F).opacity(0.5), radius: 6, y: 3)
+                        .shadow(color: Color(hex: 0xCF6A78).opacity(0.3), radius: 6, y: 3)
                         .offset(x: -14, y: -11)
                 }
             }
@@ -290,15 +290,15 @@ struct PaywallBackdrop: View {
     var body: some View {
         ZStack {
             LinearGradient(
-                colors: [Color(hex: 0x1E1763), Color(hex: 0x100D3C), Color(hex: 0x06071C)],
+                colors: [Color(hex: 0x1A2050), Color(hex: 0x0F1229), Color(hex: 0x070815)],
                 startPoint: .top, endPoint: .bottom
             )
             Circle()
-                .fill(RadialGradient(colors: [Brand.violet.opacity(0.5), .clear], center: .center, startRadius: 0, endRadius: 220))
+                .fill(RadialGradient(colors: [Brand.violet.opacity(0.2), .clear], center: .center, startRadius: 0, endRadius: 220))
                 .frame(width: 440, height: 440)
                 .offset(x: 130, y: -250)
             Circle()
-                .fill(RadialGradient(colors: [Brand.cyan.opacity(0.22), .clear], center: .center, startRadius: 0, endRadius: 200))
+                .fill(RadialGradient(colors: [Brand.cyan.opacity(0.08), .clear], center: .center, startRadius: 0, endRadius: 200))
                 .frame(width: 400, height: 400)
                 .offset(x: -170, y: 320)
             Canvas { context, size in

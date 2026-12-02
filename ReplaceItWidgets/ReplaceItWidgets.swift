@@ -28,7 +28,7 @@ struct DueWidgetView: View {
     var entry: DueEntry
 
     private var tint: Color {
-        guard let first = entry.snapshot.items.first else { return Color(hex: 0x7C6CFF) }
+        guard let first = entry.snapshot.items.first else { return Color(hex: 0x7A82DE) }
         return statusColor(first.days)
     }
 
@@ -42,9 +42,9 @@ struct DueWidgetView: View {
     }
 
     private func statusColor(_ days: Int) -> Color {
-        if days < 0 { return Color(hex: 0xFF4D6D) }
-        if days <= 30 { return Color(hex: 0xFF9F1C) }
-        return Color(hex: 0x19C48A)
+        if days < 0 { return Color(hex: 0xD65C63) }
+        if days <= 30 { return Color(hex: 0xE0983B) }
+        return Color(hex: 0x3DAA84)
     }
 
     private var next: WidgetItem? { entry.snapshot.items.first }
@@ -159,7 +159,7 @@ struct ReplaceItWidget: Widget {
             DueWidgetView(entry: entry)
                 .containerBackground(for: .widget) {
                     LinearGradient(
-                        colors: [Color(hex: 0x1E1763), Color(hex: 0x0C0A33)],
+                        colors: [Color(hex: 0x1A2050), Color(hex: 0x0C0E22)],
                         startPoint: .topLeading, endPoint: .bottomTrailing
                     )
                 }
