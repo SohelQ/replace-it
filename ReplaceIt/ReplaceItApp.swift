@@ -79,5 +79,9 @@ struct RootView: View {
             try? await Task.sleep(for: .seconds(2.2))
             splashDone = true
         }
+        .task {
+            try? await Task.sleep(for: .seconds(6))
+            store.resolveIfStuck()
+        }
     }
 }

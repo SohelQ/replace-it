@@ -156,6 +156,8 @@ extension TrackedItem {
         history.append(date)
         lastReplacedAt = date
         snoozedUntil = nil
+        // A replacement for something with a hard expiry is a new unit: its clock restarts.
+        if expiryMonths != nil { manufactureDate = date }
     }
 
     func snooze(days: Int) {

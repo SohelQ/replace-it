@@ -40,6 +40,11 @@ final class SubscriptionStore {
 
     deinit { updatesTask?.cancel() }
 
+    /// Never leave the launch splash waiting on the App Store: after a grace period, show the paywall.
+    func resolveIfStuck() {
+        if access == .checking { access = .locked }
+    }
+
     /// Called once at launch.
     func start() async {
         await refreshEntitlements()

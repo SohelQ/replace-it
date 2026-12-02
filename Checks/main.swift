@@ -85,6 +85,12 @@ expect("fit at 80cm/10kg", child.carSeatFit?.title ?? "nil", "Within seat limits
 child.childHeightCm = 0; child.childWeightKg = 0
 expect("no child data", child.carSeatFit == nil, true)
 
+// Replacing an expired car seat restarts its expiry clock
+let oldSeat = TrackedItem(name: "Old seat", intervalDays: 0, lastReplacedAt: month(-20),
+                          manufactureDate: month(-122), expiryMonths: 120)
+oldSeat.markReplaced()
+if let d = oldSeat.daysUntilDue, d > 3000 { print("  PASS  replaced seat is fresh (\(d)d)") } else { failures += 1; print("  FAIL  replaced seat") }
+
 // Snooze pushes an interval reminder out, never past a hard expiry; replacing clears it
 let snz = TrackedItem(name: "Snz", intervalDays: 30, lastReplacedAt: day(-29))
 snz.snooze(days: 14)
