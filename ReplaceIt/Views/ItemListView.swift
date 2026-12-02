@@ -196,7 +196,7 @@ struct ItemListView: View {
                 }
                 .overlay(alignment: .bottomTrailing) {
                     Circle()
-                        .fill(Brand.cyan.opacity(0.14))
+                        .fill(Brand.cyan.opacity(0.22))
                         .frame(width: 150, height: 150)
                         .blur(radius: 24)
                         .offset(x: 40, y: 50)
@@ -211,7 +211,7 @@ struct ItemListView: View {
                         lineWidth: 1.2
                     )
                 }
-                .shadow(color: Brand.indigo.opacity(0.28), radius: 18, y: 10)
+                .shadow(color: Brand.indigo.opacity(0.35), radius: 18, y: 10)
         }
     }
 

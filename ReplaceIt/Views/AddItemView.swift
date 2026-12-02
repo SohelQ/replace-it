@@ -106,7 +106,7 @@ struct AddItemView: View {
     private var customCard: some View {
         Button { showingCustomEditor = true } label: {
             HStack(spacing: 14) {
-                ItemGlyph(symbol: "wand.and.stars", tint: Color(hex: 0x98A1EC), size: 54)
+                ItemGlyph(symbol: "wand.and.stars", tint: Color(hex: 0xA3A9F2), size: 54)
                 VStack(alignment: .leading, spacing: 3) {
                     Text("Create custom item")
                         .font(.headline)
@@ -174,7 +174,7 @@ private struct PresetCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .top) {
-                ItemGlyph(symbol: preset.symbol, tint: preset.category.tint, size: 44)
+                SoftGlyph(symbol: preset.symbol, tint: preset.category.tint, size: 44)
                 Spacer(minLength: 0)
                 Image(systemName: "plus")
                     .font(.system(size: 11, weight: .heavy))

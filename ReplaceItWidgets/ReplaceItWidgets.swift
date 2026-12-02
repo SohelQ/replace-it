@@ -42,9 +42,9 @@ struct DueWidgetView: View {
     }
 
     private func statusColor(_ days: Int) -> Color {
-        if days < 0 { return Color(hex: 0xD65C63) }
-        if days <= 30 { return Color(hex: 0xE0983B) }
-        return Color(hex: 0x3DAA84)
+        if days < 0 { return Color(hex: 0xE2495A) }
+        if days <= 30 { return Color(hex: 0xF0962E) }
+        return Color(hex: 0x2FB67F)
     }
 
     private var next: WidgetItem? { entry.snapshot.items.first }
