@@ -4,26 +4,18 @@ struct ItemRow: View {
     let item: TrackedItem
 
     var body: some View {
-        HStack(spacing: 12) {
-            ItemGlyph(symbol: item.symbolName, tint: item.status.tint)
+        HStack(spacing: 14) {
+            ItemGlyph(symbol: item.symbolName, tint: item.status.tint, size: 48)
 
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: 5) {
                 Text(item.name)
-                    .font(.body.weight(.medium))
+                    .font(.body.weight(.semibold))
                     .lineLimit(2)
 
                 HStack(spacing: 6) {
                     if let days = item.daysUntilDue {
-                        Text(Fmt.due(days))
-                            .font(.caption2.weight(.semibold))
-                            .monospacedDigit()
-                            .padding(.horizontal, 7)
-                            .padding(.vertical, 3)
-                            .background(item.status.tint.opacity(0.15), in: Capsule())
-                            .foregroundStyle(item.status.tint)
-                            .fixedSize()
+                        StatusPill(text: Fmt.due(days), tint: item.status.tint)
                     }
-
                     Text(detail)
                         .font(.caption)
                         .foregroundStyle(.secondary)
@@ -32,8 +24,20 @@ struct ItemRow: View {
             }
 
             Spacer(minLength: 0)
+
+            if item.daysUntilDue != nil {
+                ZStack {
+                    LifecycleRing(fraction: item.elapsedFraction, tint: item.status.tint, lineWidth: 4)
+                    Text("\(Int((item.elapsedFraction * 100).rounded()))")
+                        .font(.system(size: 10, weight: .bold, design: .rounded))
+                        .foregroundStyle(.secondary)
+                }
+                .frame(width: 34, height: 34)
+            }
         }
-        .padding(.vertical, 3)
+        .padding(.horizontal, 14)
+        .padding(.vertical, 12)
+        .card(radius: 22)
     }
 
     private var detail: String {

@@ -78,6 +78,7 @@ struct ItemEditorView: View {
                     }
                     TextField("Brand (optional)", text: $brand)
                 }
+                .listRowBackground(RowFill())
 
                 Section {
                     Toggle("Repeats", isOn: $repeats.animation())
@@ -107,6 +108,7 @@ struct ItemEditorView: View {
                         Text("Next replacement: \(nextDueText)")
                     }
                 }
+                .listRowBackground(RowFill())
 
                 Section {
                     Toggle("Tracks an expiry date", isOn: $tracksExpiry.animation())
@@ -124,6 +126,7 @@ struct ItemEditorView: View {
                 } footer: {
                     Text("For anything with a hard end-of-life date, like a car seat. Replace It uses whichever comes first — the interval or the expiry.")
                 }
+                .listRowBackground(RowFill())
 
                 if tracksExpiry {
                     Section {
@@ -143,13 +146,16 @@ struct ItemEditorView: View {
                     } footer: {
                         Text("Optional. Flags when your child nears common seat height and weight limits.")
                     }
+                    .listRowBackground(RowFill())
                 }
 
                 Section("Notes") {
                     TextField("Add a note", text: $notes, axis: .vertical)
                         .lineLimit(2...5)
                 }
+                .listRowBackground(RowFill())
             }
+            .premiumList()
             .onChange(of: category) { _, newCategory in
                 if preset == nil { symbolName = newCategory.symbol }
             }

@@ -35,12 +35,20 @@ struct ItemListView: View {
     var body: some View {
         NavigationStack(path: $path) {
             List {
-                section("Overdue", overdue)
-                section("Due soon", dueSoon)
-                section("On track", onTrack)
-                section("No schedule", unscheduled)
+                if !items.isEmpty && searchText.isEmpty {
+                    summaryCard
+                        .listRowInsets(EdgeInsets(top: 4, leading: 16, bottom: 10, trailing: 16))
+                        .listRowBackground(Color.clear)
+                        .listRowSeparator(.hidden)
+                }
+                section("Overdue", .overdue, overdue)
+                section("Due soon", .dueSoon, dueSoon)
+                section("On track", .ok, onTrack)
+                section("No schedule", .unscheduled, unscheduled)
             }
-            .listStyle(.insetGrouped)
+            .listStyle(.plain)
+            .listSectionSpacing(6)
+            .premiumList()
             .navigationTitle("Replace It")
             .searchable(
                 text: $searchText,
@@ -100,21 +108,91 @@ struct ItemListView: View {
         }
     }
 
+    private var summaryCard: some View {
+        let attention = overdue.count + dueSoon.count
+        return HStack(alignment: .center, spacing: 16) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(attention == 0 ? "All clear" : "\(attention)")
+                    .font(.system(size: attention == 0 ? 30 : 46, weight: .heavy, design: .rounded))
+                    .foregroundStyle(.white)
+                    .shadow(color: .black.opacity(0.25), radius: 6, y: 3)
+                Text(attention == 0 ? "Nothing needs replacing" : attention == 1 ? "item needs attention" : "items need attention")
+                    .font(.footnote.weight(.medium))
+                    .foregroundStyle(.white.opacity(0.8))
+            }
+            Spacer(minLength: 0)
+            VStack(alignment: .trailing, spacing: 8) {
+                summaryStat(overdue.count, "Overdue", ItemStatus.overdue.tint)
+                summaryStat(dueSoon.count, "Due soon", ItemStatus.dueSoon.tint)
+                summaryStat(onTrack.count, "On track", ItemStatus.ok.tint)
+            }
+        }
+        .padding(20)
+        .background {
+            let shape = RoundedRectangle(cornerRadius: 28, style: .continuous)
+            shape.fill(Brand.gradient)
+                .overlay(alignment: .topLeading) {
+                    Circle()
+                        .fill(Color.white.opacity(0.14))
+                        .frame(width: 190, height: 190)
+                        .offset(x: -70, y: -90)
+                }
+                .overlay(alignment: .bottomTrailing) {
+                    Circle()
+                        .fill(Brand.cyan.opacity(0.30))
+                        .frame(width: 150, height: 150)
+                        .blur(radius: 24)
+                        .offset(x: 40, y: 50)
+                }
+                .clipShape(shape)
+                .overlay {
+                    shape.fill(LinearGradient(colors: [.white.opacity(0.28), .clear], startPoint: .top, endPoint: .center))
+                }
+                .overlay {
+                    shape.strokeBorder(
+                        LinearGradient(colors: [.white.opacity(0.7), .white.opacity(0.05)], startPoint: .top, endPoint: .bottom),
+                        lineWidth: 1.2
+                    )
+                }
+                .shadow(color: Brand.indigo.opacity(0.5), radius: 22, y: 14)
+        }
+    }
+
+    private func summaryStat(_ count: Int, _ title: String, _ tint: Color) -> some View {
+        HStack(spacing: 7) {
+            Text(title)
+                .font(.caption.weight(.medium))
+                .foregroundStyle(.white.opacity(0.85))
+            Text("\(count)")
+                .font(.caption.weight(.heavy))
+                .monospacedDigit()
+                .foregroundStyle(.white)
+                .frame(minWidth: 24)
+                .padding(.vertical, 3)
+                .background(tint.gradient, in: Capsule())
+                .shadow(color: tint.opacity(0.6), radius: 5, y: 2)
+        }
+    }
+
     @ViewBuilder
-    private func section(_ title: String, _ list: [TrackedItem]) -> some View {
+    private func section(_ title: String, _ status: ItemStatus, _ list: [TrackedItem]) -> some View {
         if !list.isEmpty {
-            Section(title) {
+            Section {
                 ForEach(list) { item in
-                    NavigationLink(value: item) {
+                    ZStack {
+                        NavigationLink(value: item) { EmptyView() }.opacity(0)
                         ItemRow(item: item)
                     }
+                    .listRowInsets(EdgeInsets(top: 5, leading: 16, bottom: 5, trailing: 16))
+                    .listRowBackground(Color.clear)
+                    .listRowSeparator(.hidden)
                     .swipeActions(edge: .leading, allowsFullSwipe: true) {
                         Button {
                             replace(item)
                         } label: {
                             Label("Replace", systemImage: "arrow.triangle.2.circlepath")
                         }
-                        .tint(.green)
+                        .tint(ItemStatus.ok.tint)
                     }
                     .swipeActions(edge: .trailing, allowsFullSwipe: false) {
                         Button(role: .destructive) {
@@ -124,7 +202,22 @@ struct ItemListView: View {
                         }
                     }
                 }
+            } header: {
+                HStack(spacing: 8) {
+                    Circle().fill(status.tint.gradient).frame(width: 9, height: 9)
+                        .shadow(color: status.tint.opacity(0.7), radius: 4)
+                    Text(title.uppercased())
+                        .font(.caption.weight(.heavy))
+                        .tracking(0.8)
+                        .foregroundStyle(.secondary)
+                    Text("\(list.count)")
+                        .font(.caption2.weight(.bold))
+                        .foregroundStyle(.tertiary)
+                }
+                .textCase(nil)
+                .padding(.leading, 4)
             }
+            .listSectionSeparator(.hidden)
         }
     }
 
@@ -132,19 +225,11 @@ struct ItemListView: View {
         VStack(spacing: 22) {
             ZStack {
                 Circle()
-                    .fill(
-                        LinearGradient(
-                            colors: [Color.accentColor.opacity(0.22), Color.accentColor.opacity(0.05)],
-                            startPoint: .topLeading,
-                            endPoint: .bottomTrailing
-                        )
-                    )
-                    .frame(width: 104, height: 104)
-                LifecycleRing(fraction: 0.72, tint: .accentColor, lineWidth: 5)
-                    .frame(width: 76, height: 76)
-                Image(systemName: "arrow.triangle.2.circlepath")
-                    .font(.system(size: 26, weight: .semibold))
-                    .foregroundStyle(.tint)
+                    .fill(RadialGradient(colors: [Brand.violet.opacity(0.35), .clear], center: .center, startRadius: 0, endRadius: 90))
+                    .frame(width: 180, height: 180)
+                ItemGlyph(symbol: "arrow.triangle.2.circlepath", tint: Brand.indigo, size: 92)
+                LifecycleRing(fraction: 0.72, tint: Brand.cyan, lineWidth: 5)
+                    .frame(width: 128, height: 128)
             }
 
             VStack(spacing: 6) {
@@ -161,14 +246,8 @@ struct ItemListView: View {
                 showingAdd = true
             } label: {
                 Label("Add your first item", systemImage: "plus")
-                    .font(.headline)
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 6)
             }
-            .buttonStyle(.borderedProminent)
-            .buttonBorderShape(.roundedRectangle(radius: 16))
-            .controlSize(.large)
-            .shadow(color: Color.accentColor.opacity(0.28), radius: 14, y: 8)
+            .buttonStyle(PrimaryButtonStyle())
             .padding(.horizontal, 44)
             .padding(.top, 2)
         }
@@ -185,8 +264,9 @@ struct ItemListView: View {
 
     private func delete(_ item: TrackedItem) {
         NotificationScheduler.shared.cancel(for: item)
+        let id = item.id
         context.delete(item)
         try? context.save()
-        WidgetBridge.refresh(from: allItems)
+        WidgetBridge.refresh(from: allItems.filter { $0.id != id })
     }
 }

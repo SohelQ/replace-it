@@ -13,6 +13,8 @@ struct ItemDetailView: View {
         List {
             Section {
                 header
+                    .listRowInsets(EdgeInsets(top: 4, leading: 0, bottom: 4, trailing: 0))
+                    .listRowBackground(Color.clear)
             }
 
             Section("Schedule") {
@@ -28,6 +30,7 @@ struct ItemDetailView: View {
                     LabeledContent("Brand", value: item.brand)
                 }
             }
+            .listRowBackground(RowFill())
 
             if item.isExpiryTracked {
                 expirySection
@@ -38,6 +41,7 @@ struct ItemDetailView: View {
                 TextField("Add a note", text: $item.notes, axis: .vertical)
                     .lineLimit(2...6)
             }
+            .listRowBackground(RowFill())
 
             if item.history.count > 1 {
                 Section("History") {
@@ -45,6 +49,7 @@ struct ItemDetailView: View {
                         LabeledContent(Fmt.shortDate(date), value: Fmt.ago(date))
                     }
                 }
+                .listRowBackground(RowFill())
             }
 
             Section {
@@ -53,9 +58,7 @@ struct ItemDetailView: View {
                         .font(.headline)
                         .frame(maxWidth: .infinity)
                 }
-                .buttonStyle(.borderedProminent)
-                .buttonBorderShape(.roundedRectangle(radius: 14))
-                .controlSize(.large)
+                .buttonStyle(PrimaryButtonStyle())
                 .listRowInsets(EdgeInsets(top: 6, leading: 0, bottom: 6, trailing: 0))
                 .listRowBackground(Color.clear)
             }
@@ -65,7 +68,9 @@ struct ItemDetailView: View {
                     showingDeleteAlert = true
                 }
             }
+            .listRowBackground(RowFill())
         }
+        .premiumList()
         .navigationTitle(item.name)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -91,33 +96,33 @@ struct ItemDetailView: View {
     }
 
     private var header: some View {
-        HStack(spacing: 16) {
+        VStack(spacing: 14) {
             ZStack {
-                LifecycleRing(fraction: item.elapsedFraction, tint: item.status.tint, lineWidth: 9)
-                    .frame(width: 76, height: 76)
-                Image(systemName: item.symbolName)
-                    .font(.title3.weight(.semibold))
-                    .foregroundStyle(item.status.tint)
+                Circle()
+                    .fill(RadialGradient(colors: [item.status.tint.opacity(0.35), .clear], center: .center, startRadius: 0, endRadius: 100))
+                    .frame(width: 200, height: 200)
+                LifecycleRing(fraction: item.elapsedFraction, tint: item.status.tint, lineWidth: 12)
+                    .frame(width: 130, height: 130)
+                ItemGlyph(symbol: item.symbolName, tint: item.status.tint, size: 68)
             }
+            .frame(height: 150)
 
-            VStack(alignment: .leading, spacing: 3) {
-                Text(item.status.title)
-                    .font(.headline)
-                    .foregroundStyle(item.status.tint)
+            VStack(spacing: 8) {
+                StatusPill(text: item.status.title.uppercased(), tint: item.status.tint)
                 if let days = item.daysUntilDue {
                     Text(Fmt.due(days))
-                        .font(.subheadline)
+                        .font(.system(.title2, design: .rounded).weight(.bold))
                 }
                 Text(item.intervalDays > 0
                      ? "Replaced \(Fmt.ago(item.lastReplacedAt))"
                      : "Added \(Fmt.ago(item.lastReplacedAt))")
-                    .font(.caption)
+                    .font(.footnote)
                     .foregroundStyle(.secondary)
             }
-
-            Spacer(minLength: 0)
         }
-        .padding(.vertical, 6)
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 20)
+        .card(radius: 28)
     }
 
     private var expirySection: some View {
@@ -134,6 +139,7 @@ struct ItemDetailView: View {
         } footer: {
             Text("The expiry date is stamped on the shell. Once it passes, the plastic and harness may no longer protect a child in a crash.")
         }
+        .listRowBackground(RowFill())
     }
 
     private var fitSection: some View {
@@ -154,7 +160,7 @@ struct ItemDetailView: View {
                 VStack(alignment: .leading, spacing: 4) {
                     Label(fit.title, systemImage: fit.isOutgrown ? "exclamationmark.triangle.fill" : "checkmark.circle.fill")
                         .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(fit.isOutgrown ? Color.red : Color.green)
+                        .foregroundStyle(fit.isOutgrown ? ItemStatus.overdue.tint : ItemStatus.ok.tint)
                     Text(fit.detail)
                         .font(.footnote)
                         .foregroundStyle(.secondary)
@@ -166,6 +172,7 @@ struct ItemDetailView: View {
         } footer: {
             Text("Height and weight limits differ per seat. Confirm against your seat's label or manual — this is a prompt to check, not a replacement for it.")
         }
+        .listRowBackground(RowFill())
     }
 
     private var safeLifeText: String {

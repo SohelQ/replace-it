@@ -28,10 +28,8 @@ struct DueWidgetView: View {
     var entry: DueEntry
 
     private var tint: Color {
-        guard let first = entry.snapshot.items.first else { return .accentColor }
-        if first.days < 0 { return .red }
-        if first.days <= 30 { return .orange }
-        return .green
+        guard let first = entry.snapshot.items.first else { return Color(hex: 0x7C6CFF) }
+        return statusColor(first.days)
     }
 
     var body: some View {
@@ -41,6 +39,12 @@ struct DueWidgetView: View {
         case .systemMedium: medium
         default: small
         }
+    }
+
+    private func statusColor(_ days: Int) -> Color {
+        if days < 0 { return Color(hex: 0xFF4D6D) }
+        if days <= 30 { return Color(hex: 0xFF9F1C) }
+        return Color(hex: 0x19C48A)
     }
 
     private var next: WidgetItem? { entry.snapshot.items.first }
@@ -58,7 +62,7 @@ struct DueWidgetView: View {
                         .foregroundStyle(.white)
                         .padding(.horizontal, 6)
                         .padding(.vertical, 2)
-                        .background(.red, in: Capsule())
+                        .background(statusColor(-1), in: Capsule())
                 }
             }
             Spacer(minLength: 0)
@@ -99,7 +103,7 @@ struct DueWidgetView: View {
                     HStack(spacing: 8) {
                         Image(systemName: item.symbol)
                             .font(.caption)
-                            .foregroundStyle(item.days < 0 ? .red : (item.days <= 30 ? .orange : .green))
+                            .foregroundStyle(statusColor(item.days))
                             .frame(width: 18)
                         Text(item.name)
                             .font(.caption.weight(.medium))
@@ -153,7 +157,13 @@ struct ReplaceItWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "ReplaceItDueWidget", provider: DueProvider()) { entry in
             DueWidgetView(entry: entry)
-                .containerBackground(.fill.tertiary, for: .widget)
+                .containerBackground(for: .widget) {
+                    LinearGradient(
+                        colors: [Color(hex: 0x1E1763), Color(hex: 0x0C0A33)],
+                        startPoint: .topLeading, endPoint: .bottomTrailing
+                    )
+                }
+                .environment(\.colorScheme, .dark)
         }
         .configurationDisplayName("What's due")
         .description("The next things in your home that need replacing.")
@@ -165,5 +175,17 @@ struct ReplaceItWidget: Widget {
 struct ReplaceItWidgetBundle: WidgetBundle {
     var body: some Widget {
         ReplaceItWidget()
+    }
+}
+
+private extension Color {
+    init(hex: UInt32) {
+        self.init(
+            .sRGB,
+            red: Double((hex >> 16) & 0xFF) / 255,
+            green: Double((hex >> 8) & 0xFF) / 255,
+            blue: Double(hex & 0xFF) / 255,
+            opacity: 1
+        )
     }
 }

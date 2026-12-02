@@ -41,10 +41,11 @@ struct AddItemView: View {
                                     .foregroundStyle(.secondary)
                             }
                         } icon: {
-                            Image(systemName: "square.and.pencil")
+                            ItemGlyph(symbol: "square.and.pencil", tint: Brand.violet, size: 34)
                         }
                     }
                 }
+                .listRowBackground(RowFill())
 
                 ForEach(grouped, id: \.category.id) { group in
                     Section(group.category.title) {
@@ -56,9 +57,11 @@ struct AddItemView: View {
                             }
                         }
                     }
+                    .listRowBackground(RowFill())
                 }
             }
             .listStyle(.insetGrouped)
+            .premiumList()
             .navigationTitle("Add Item")
             .navigationBarTitleDisplayMode(.inline)
             .searchable(
@@ -97,7 +100,7 @@ private struct PresetRow: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            ItemGlyph(symbol: preset.symbol, tint: .accentColor, size: 36)
+            ItemGlyph(symbol: preset.symbol, tint: Brand.indigo, size: 36)
             VStack(alignment: .leading, spacing: 2) {
                 Text(preset.name)
                     .foregroundStyle(.primary)

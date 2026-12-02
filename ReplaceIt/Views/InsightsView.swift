@@ -36,10 +36,10 @@ struct InsightsView: View {
             ScrollView {
                 VStack(spacing: 16) {
                     LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 12) {
-                        statTile("Tracked", value: "\(active.count)", symbol: "shippingbox.fill", tint: .accentColor)
-                        statTile("Overdue", value: "\(overdue.count)", symbol: "exclamationmark.triangle.fill", tint: .red)
-                        statTile("Due soon", value: "\(dueSoon.count)", symbol: "clock.fill", tint: .orange)
-                        statTile("Logged (90d)", value: "\(replacementsLast90Days)", symbol: "checkmark.circle.fill", tint: .green)
+                        statTile("Tracked", value: "\(active.count)", symbol: "shippingbox.fill", tint: Brand.indigo)
+                        statTile("Overdue", value: "\(overdue.count)", symbol: "exclamationmark.triangle.fill", tint: ItemStatus.overdue.tint)
+                        statTile("Due soon", value: "\(dueSoon.count)", symbol: "clock.fill", tint: ItemStatus.dueSoon.tint)
+                        statTile("Logged (90d)", value: "\(replacementsLast90Days)", symbol: "checkmark.circle.fill", tint: ItemStatus.ok.tint)
                     }
 
                     VStack(alignment: .leading, spacing: 12) {
@@ -56,7 +56,7 @@ struct InsightsView: View {
                                     x: .value("Month", entry.month, unit: .month),
                                     y: .value("Replacements", entry.count)
                                 )
-                                .foregroundStyle(Color.accentColor.gradient)
+                                .foregroundStyle(LinearGradient(colors: [Brand.cyan, Brand.indigo], startPoint: .top, endPoint: .bottom))
                                 .cornerRadius(6)
                             }
                             .chartXAxis {
@@ -69,7 +69,7 @@ struct InsightsView: View {
                         }
                     }
                     .padding(16)
-                    .background(.background.secondary, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                    .card(radius: 22)
 
                     if !overdue.isEmpty {
                         VStack(alignment: .leading, spacing: 8) {
@@ -90,12 +90,12 @@ struct InsightsView: View {
                         }
                         .padding(16)
                         .frame(maxWidth: .infinity, alignment: .leading)
-                        .background(.background.secondary, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                        .card(radius: 22)
                     }
                 }
                 .padding(16)
             }
-            .background(Color(.systemGroupedBackground))
+            .background(AppBackground())
             .navigationTitle("Insights")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -107,20 +107,18 @@ struct InsightsView: View {
     }
 
     private func statTile(_ title: String, value: String, symbol: String, tint: Color) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Image(systemName: symbol)
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(tint)
+        VStack(alignment: .leading, spacing: 10) {
+            ItemGlyph(symbol: symbol, tint: tint, size: 38)
             Text(value)
-                .font(.title2.bold())
+                .font(.system(size: 32, weight: .heavy, design: .rounded))
                 .monospacedDigit()
             Text(title)
-                .font(.caption)
+                .font(.caption.weight(.medium))
                 .foregroundStyle(.secondary)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(14)
-        .background(.background.secondary, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .padding(16)
+        .card(radius: 22)
     }
 }
 

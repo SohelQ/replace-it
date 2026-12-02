@@ -1,13 +1,55 @@
 import SwiftUI
 import UIKit
 
+// MARK: - Palette
+
+extension Color {
+    init(hex: UInt32, opacity: Double = 1) {
+        self.init(
+            .sRGB,
+            red: Double((hex >> 16) & 0xFF) / 255,
+            green: Double((hex >> 8) & 0xFF) / 255,
+            blue: Double(hex & 0xFF) / 255,
+            opacity: opacity
+        )
+    }
+
+    /// A colour that switches with the interface style.
+    static func dynamic(light: UInt32, dark: UInt32) -> Color {
+        Color(UIColor { traits in
+            let hex = traits.userInterfaceStyle == .dark ? dark : light
+            return UIColor(
+                red: CGFloat((hex >> 16) & 0xFF) / 255,
+                green: CGFloat((hex >> 8) & 0xFF) / 255,
+                blue: CGFloat(hex & 0xFF) / 255,
+                alpha: 1
+            )
+        })
+    }
+}
+
+/// Indigo → violet brand with a cyan spark. Same family as the app icon.
+enum Brand {
+    static let indigo = Color(hex: 0x5B50F8)
+    static let violet = Color(hex: 0x8B5CF6)
+    static let cyan = Color(hex: 0x2DD4F0)
+    static let ink = Color(hex: 0x080A22)
+    static let night = Color(hex: 0x15123F)
+
+    static let gradient = LinearGradient(
+        colors: [Color(hex: 0x4F46F0), Color(hex: 0x7C5CF5), Color(hex: 0x9B6CFF)],
+        startPoint: .topLeading,
+        endPoint: .bottomTrailing
+    )
+}
+
 extension ItemStatus {
     var tint: Color {
         switch self {
-        case .overdue: .red
-        case .dueSoon: .orange
-        case .ok: .green
-        case .unscheduled: .secondary
+        case .overdue: Color(hex: 0xFF4D6D)
+        case .dueSoon: Color(hex: 0xFF9F1C)
+        case .ok: Color(hex: 0x19C48A)
+        case .unscheduled: Color(hex: 0x8C93B8)
         }
     }
 
@@ -21,40 +63,235 @@ extension ItemStatus {
     }
 }
 
-/// Thin ring that fills as the current lifecycle is used up.
+// MARK: - Backdrop
+
+/// Soft lit stage behind every screen: lavender in light mode, deep night in dark.
+struct AppBackground: View {
+    @Environment(\.colorScheme) private var scheme
+
+    var body: some View {
+        let dark = scheme == .dark
+        ZStack {
+            LinearGradient(
+                colors: dark
+                    ? [Brand.ink, Brand.night]
+                    : [Color(hex: 0xF7F6FF), Color(hex: 0xE9E7FF)],
+                startPoint: .top,
+                endPoint: .bottom
+            )
+            Circle()
+                .fill(RadialGradient(
+                    colors: [Brand.violet.opacity(dark ? 0.38 : 0.26), .clear],
+                    center: .center, startRadius: 0, endRadius: 230
+                ))
+                .frame(width: 460, height: 460)
+                .offset(x: 150, y: -300)
+            Circle()
+                .fill(RadialGradient(
+                    colors: [Brand.cyan.opacity(dark ? 0.20 : 0.16), .clear],
+                    center: .center, startRadius: 0, endRadius: 200
+                ))
+                .frame(width: 400, height: 400)
+                .offset(x: -170, y: 330)
+        }
+        .ignoresSafeArea()
+    }
+}
+
+// MARK: - Surfaces
+
+/// Raised glass card: gradient fill, bright top edge, layered shadows.
+struct CardSurface: ViewModifier {
+    @Environment(\.colorScheme) private var scheme
+    var radius: CGFloat = 22
+
+    func body(content: Content) -> some View {
+        let dark = scheme == .dark
+        let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
+        content
+            .background {
+                shape
+                    .fill(
+                        LinearGradient(
+                            colors: dark
+                                ? [Color.white.opacity(0.11), Color.white.opacity(0.05)]
+                                : [Color.white, Color(hex: 0xF4F2FF)],
+                            startPoint: .top,
+                            endPoint: .bottom
+                        )
+                    )
+                    .overlay {
+                        shape.strokeBorder(
+                            LinearGradient(
+                                colors: dark
+                                    ? [Color.white.opacity(0.30), Color.white.opacity(0.04)]
+                                    : [Color.white, Brand.indigo.opacity(0.10)],
+                                startPoint: .top,
+                                endPoint: .bottom
+                            ),
+                            lineWidth: 1
+                        )
+                    }
+                    .shadow(color: (dark ? Color.black : Brand.indigo).opacity(dark ? 0.45 : 0.14), radius: 18, y: 10)
+                    .shadow(color: (dark ? Color.black : Brand.indigo).opacity(dark ? 0.25 : 0.06), radius: 2, y: 1)
+            }
+    }
+}
+
+extension View {
+    func card(radius: CGFloat = 22) -> some View {
+        modifier(CardSurface(radius: radius))
+    }
+
+    /// Lavender stage + clear scroll background for Lists and Forms.
+    func premiumList() -> some View {
+        self
+            .scrollContentBackground(.hidden)
+            .background(AppBackground())
+    }
+}
+
+/// Fill used for grouped-list rows so Forms match the card look.
+struct RowFill: View {
+    @Environment(\.colorScheme) private var scheme
+
+    var body: some View {
+        Rectangle().fill(
+            scheme == .dark
+                ? AnyShapeStyle(Color.white.opacity(0.07))
+                : AnyShapeStyle(Color.white.opacity(0.92))
+        )
+    }
+}
+
+// MARK: - Buttons
+
+/// Glossy gradient call-to-action with a coloured glow and a press-in.
+struct PrimaryButtonStyle: ButtonStyle {
+    var tint: [Color] = [Color(hex: 0x4F46F0), Color(hex: 0x8B5CF6)]
+    @Environment(\.isEnabled) private var isEnabled
+
+    func makeBody(configuration: Configuration) -> some View {
+        let shape = RoundedRectangle(cornerRadius: 18, style: .continuous)
+        configuration.label
+            .font(.headline)
+            .foregroundStyle(.white)
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 16)
+            .background {
+                shape.fill(LinearGradient(colors: tint, startPoint: .topLeading, endPoint: .bottomTrailing))
+                    .overlay {
+                        shape.fill(LinearGradient(
+                            colors: [Color.white.opacity(0.32), Color.white.opacity(0)],
+                            startPoint: .top, endPoint: .center
+                        ))
+                    }
+                    .overlay {
+                        shape.strokeBorder(
+                            LinearGradient(colors: [Color.white.opacity(0.55), Color.white.opacity(0.05)],
+                                           startPoint: .top, endPoint: .bottom),
+                            lineWidth: 1
+                        )
+                    }
+            }
+            .shadow(color: tint[0].opacity(configuration.isPressed ? 0.25 : 0.5), radius: configuration.isPressed ? 8 : 16, y: configuration.isPressed ? 3 : 9)
+            .scaleEffect(configuration.isPressed ? 0.97 : 1)
+            .opacity(isEnabled ? 1 : 0.5)
+            .animation(.spring(response: 0.25, dampingFraction: 0.7), value: configuration.isPressed)
+    }
+}
+
+// MARK: - Ring
+
+/// Ring that fills as the current lifecycle is used up, with a soft glow.
 struct LifecycleRing: View {
     var fraction: Double
     var tint: Color
     var lineWidth: CGFloat = 8
 
     var body: some View {
+        let progress = min(max(fraction, 0), 1)
         ZStack {
             Circle()
                 .stroke(tint.opacity(0.16), lineWidth: lineWidth)
             Circle()
-                .trim(from: 0, to: min(max(fraction, 0), 1))
-                .stroke(tint, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
+                .trim(from: 0, to: progress)
+                .stroke(
+                    AngularGradient(
+                        colors: [tint.mix(with: .white, by: 0.35), tint],
+                        center: .center,
+                        startAngle: .degrees(0),
+                        endAngle: .degrees(360 * max(progress, 0.01))
+                    ),
+                    style: StrokeStyle(lineWidth: lineWidth, lineCap: .round)
+                )
                 .rotationEffect(.degrees(-90))
+                .shadow(color: tint.opacity(0.5), radius: lineWidth * 0.7)
         }
-        .animation(.easeInOut(duration: 0.4), value: fraction)
+        .animation(.easeInOut(duration: 0.5), value: fraction)
     }
 }
 
-/// Rounded-square icon tile used in list rows.
+// MARK: - Glyph
+
+/// Glossy 3D icon tile: lit gradient, bevelled edge, drop shadow in the tint colour.
 struct ItemGlyph: View {
     var symbol: String
     var tint: Color
-    var size: CGFloat = 40
+    var size: CGFloat = 44
 
     var body: some View {
         #if DEBUG
         // A missing SF Symbol renders as nothing, with no crash — catch it while developing.
         assert(UIImage(systemName: symbol) != nil, "Unknown SF Symbol: \(symbol)")
         #endif
-        return Image(systemName: symbol)
-            .font(.system(size: size * 0.44, weight: .semibold))
+        let shape = RoundedRectangle(cornerRadius: size * 0.3, style: .continuous)
+        return ZStack {
+            shape.fill(
+                LinearGradient(
+                    colors: [tint.mix(with: .white, by: 0.30), tint, tint.mix(with: .black, by: 0.22)],
+                    startPoint: .topLeading,
+                    endPoint: .bottomTrailing
+                )
+            )
+            shape.fill(
+                LinearGradient(
+                    colors: [Color.white.opacity(0.38), Color.white.opacity(0)],
+                    startPoint: .top,
+                    endPoint: .center
+                )
+            )
+            shape.strokeBorder(
+                LinearGradient(
+                    colors: [Color.white.opacity(0.7), Color.white.opacity(0.05), Color.black.opacity(0.15)],
+                    startPoint: .top,
+                    endPoint: .bottom
+                ),
+                lineWidth: 1
+            )
+            Image(systemName: symbol)
+                .font(.system(size: size * 0.44, weight: .semibold))
+                .foregroundStyle(.white)
+                .shadow(color: .black.opacity(0.25), radius: 2, y: 2)
+        }
+        .frame(width: size, height: size)
+        .shadow(color: tint.opacity(0.45), radius: size * 0.2, y: size * 0.12)
+    }
+}
+
+/// Small status pill used in rows and headers.
+struct StatusPill: View {
+    var text: String
+    var tint: Color
+
+    var body: some View {
+        Text(text)
+            .font(.caption2.weight(.bold))
+            .monospacedDigit()
+            .padding(.horizontal, 8)
+            .padding(.vertical, 4)
+            .background(tint.opacity(0.16), in: Capsule())
             .foregroundStyle(tint)
-            .frame(width: size, height: size)
-            .background(tint.opacity(0.14), in: RoundedRectangle(cornerRadius: size * 0.28, style: .continuous))
+            .fixedSize()
     }
 }
