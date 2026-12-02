@@ -28,7 +28,7 @@ struct AddItemView: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                LazyVStack(alignment: .leading, spacing: 18, pinnedViews: []) {
+                LazyVStack(alignment: .leading, spacing: 16) {
                     customCard
 
                     ScrollView(.horizontal, showsIndicators: false) {
@@ -51,6 +51,9 @@ struct AddItemView: View {
                                     .font(.caption.weight(.heavy))
                                     .tracking(0.8)
                                     .foregroundStyle(.secondary)
+                                Text("\(group.presets.count)")
+                                    .font(.caption2.weight(.bold))
+                                    .foregroundStyle(.tertiary)
                             }
                             .padding(.leading, 4)
 
@@ -59,7 +62,7 @@ struct AddItemView: View {
                                     Button { editingPreset = preset } label: {
                                         PresetCard(preset: preset)
                                     }
-                                    .buttonStyle(.plain)
+                                    .buttonStyle(PressableCardStyle())
                                 }
                             }
                         }
@@ -103,22 +106,37 @@ struct AddItemView: View {
     private var customCard: some View {
         Button { showingCustomEditor = true } label: {
             HStack(spacing: 14) {
-                ItemGlyph(symbol: "wand.and.stars", tint: Brand.violet, size: 50)
+                ItemGlyph(symbol: "wand.and.stars", tint: Color(hex: 0xB79BFF), size: 54)
                 VStack(alignment: .leading, spacing: 3) {
-                    Text("Custom item")
+                    Text("Create custom item")
                         .font(.headline)
-                    Text("Anything with a lifespan — set your own interval")
+                    Text("Anything with a lifespan — you set the interval")
                         .font(.caption)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.white.opacity(0.8))
                 }
-                Spacer()
-                Image(systemName: "chevron.right")
-                    .font(.footnote.weight(.bold))
-                    .foregroundStyle(.tertiary)
+                Spacer(minLength: 4)
+                Image(systemName: "plus")
+                    .font(.system(size: 15, weight: .heavy))
+                    .frame(width: 34, height: 34)
+                    .background(.white.opacity(0.22), in: Circle())
+                    .overlay(Circle().strokeBorder(.white.opacity(0.4), lineWidth: 1))
             }
-            .foregroundStyle(.primary)
-            .padding(14)
-            .card(radius: 22)
+            .foregroundStyle(.white)
+            .padding(16)
+            .background {
+                let shape = RoundedRectangle(cornerRadius: 26, style: .continuous)
+                shape.fill(Brand.gradient)
+                    .overlay(alignment: .topTrailing) {
+                        Circle().fill(.white.opacity(0.13)).frame(width: 150, height: 150).offset(x: 40, y: -70)
+                    }
+                    .overlay(alignment: .bottomLeading) {
+                        Circle().fill(Brand.cyan.opacity(0.28)).frame(width: 120, height: 120).blur(radius: 22).offset(x: -30, y: 50)
+                    }
+                    .clipShape(shape)
+                    .overlay { shape.fill(LinearGradient(colors: [.white.opacity(0.26), .clear], startPoint: .top, endPoint: .center)) }
+                    .overlay { shape.strokeBorder(LinearGradient(colors: [.white.opacity(0.7), .white.opacity(0.05)], startPoint: .top, endPoint: .bottom), lineWidth: 1.2) }
+                    .shadow(color: Brand.indigo.opacity(0.45), radius: 18, y: 10)
+            }
         }
         .buttonStyle(.plain)
     }
@@ -154,24 +172,45 @@ private struct PresetCard: View {
     let preset: ItemPreset
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            ItemGlyph(symbol: preset.symbol, tint: preset.category.tint, size: 46)
-            Spacer(minLength: 0)
-            VStack(alignment: .leading, spacing: 3) {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(alignment: .top) {
+                ItemGlyph(symbol: preset.symbol, tint: preset.category.tint, size: 44)
+                Spacer(minLength: 0)
+                Image(systemName: "plus")
+                    .font(.system(size: 11, weight: .heavy))
+                    .foregroundStyle(preset.category.tint)
+                    .frame(width: 24, height: 24)
+                    .background(preset.category.tint.opacity(0.14), in: Circle())
+            }
+            VStack(alignment: .leading, spacing: 6) {
                 Text(preset.name)
                     .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(.primary)
                     .multilineTextAlignment(.leading)
                     .lineLimit(2)
                     .fixedSize(horizontal: false, vertical: true)
                 Text(preset.scheduleText)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .multilineTextAlignment(.leading)
-                    .lineLimit(2)
+                    .font(.caption2.weight(.semibold))
+                    .foregroundStyle(preset.category.tint.mix(with: .black, by: 0.25))
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 3)
+                    .background(preset.category.tint.opacity(0.14), in: Capsule())
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
             }
         }
-        .frame(maxWidth: .infinity, minHeight: 124, alignment: .topLeading)
+        .frame(maxWidth: .infinity, alignment: .topLeading)
         .padding(14)
         .card(radius: 22)
+    }
+}
+
+/// Subtle press-in for tappable cards.
+struct PressableCardStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .scaleEffect(configuration.isPressed ? 0.97 : 1)
+            .opacity(configuration.isPressed ? 0.9 : 1)
+            .animation(.spring(response: 0.25, dampingFraction: 0.75), value: configuration.isPressed)
     }
 }

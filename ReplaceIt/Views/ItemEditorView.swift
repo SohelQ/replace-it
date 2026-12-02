@@ -74,13 +74,13 @@ struct ItemEditorView: View {
             Form {
                 Section {
                     VStack(spacing: 10) {
-                        ItemGlyph(symbol: symbolName, tint: category.tint, size: 76)
+                        ItemGlyph(symbol: symbolName, tint: category.tint, size: 64)
                         Text(name.isEmpty ? "New item" : name)
                             .font(.system(.title3, design: .rounded).weight(.bold))
                             .foregroundStyle(name.isEmpty ? .secondary : .primary)
                     }
                     .frame(maxWidth: .infinity)
-                    .padding(.vertical, 10)
+                    .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 4, trailing: 0))
                     .listRowBackground(Color.clear)
                 }
 
