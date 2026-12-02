@@ -8,19 +8,25 @@ struct ItemListView: View {
     private var allItems: [TrackedItem]
 
     @State private var showingAdd = false
-    @State private var showingSettings = false
-    @State private var showingInsights = false
     @State private var searchText = ""
     @State private var path = NavigationPath()
+    @State private var filter: ItemCategory?
+    @State private var showArchived = false
 
     private var items: [TrackedItem] { allItems.filter { !$0.isArchived } }
+    private var archived: [TrackedItem] { allItems.filter(\.isArchived) }
 
     private var matches: [TrackedItem] {
-        guard !searchText.isEmpty else { return items }
-        return items.filter {
-            $0.name.localizedStandardContains(searchText) ||
-            $0.brand.localizedStandardContains(searchText)
+        items.filter { item in
+            (filter == nil || item.category == filter) &&
+            (searchText.isEmpty ||
+             item.name.localizedStandardContains(searchText) ||
+             item.brand.localizedStandardContains(searchText))
         }
+    }
+
+    private var presentCategories: [ItemCategory] {
+        ItemCategory.allCases.filter { category in items.contains { $0.category == category } }
     }
 
     private func sorted(_ list: [TrackedItem]) -> [TrackedItem] {
@@ -37,14 +43,23 @@ struct ItemListView: View {
             List {
                 if !items.isEmpty && searchText.isEmpty {
                     summaryCard
-                        .listRowInsets(EdgeInsets(top: 4, leading: 16, bottom: 10, trailing: 16))
+                        .listRowInsets(EdgeInsets(top: 4, leading: 16, bottom: 6, trailing: 16))
                         .listRowBackground(Color.clear)
                         .listRowSeparator(.hidden)
+                    if presentCategories.count > 1 {
+                        chips
+                            .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 4, trailing: 0))
+                            .listRowBackground(Color.clear)
+                            .listRowSeparator(.hidden)
+                    }
                 }
                 section("Overdue", .overdue, overdue)
                 section("Due soon", .dueSoon, dueSoon)
                 section("On track", .ok, onTrack)
                 section("No schedule", .unscheduled, unscheduled)
+                if showArchived && !archived.isEmpty {
+                    section("Archived", nil, archived)
+                }
             }
             .listStyle(.plain)
             .listSectionSpacing(6)
@@ -56,10 +71,15 @@ struct ItemListView: View {
                 prompt: "Search items"
             )
             .overlay {
-                if items.isEmpty {
+                if items.isEmpty && !(showArchived && !archived.isEmpty) {
                     emptyState
-                } else if matches.isEmpty {
-                    ContentUnavailableView.search(text: searchText)
+                } else if matches.isEmpty && !(showArchived && !archived.isEmpty) {
+                    if searchText.isEmpty {
+                        ContentUnavailableView("Nothing here", systemImage: "line.3.horizontal.decrease.circle",
+                                               description: Text("No items in this category."))
+                    } else {
+                        ContentUnavailableView.search(text: searchText)
+                    }
                 }
             }
             .navigationDestination(for: TrackedItem.self) { item in
@@ -67,13 +87,12 @@ struct ItemListView: View {
             }
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
-                    Button { showingSettings = true } label: {
-                        Label("Settings", systemImage: "gearshape")
-                    }
-                }
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button { showingInsights = true } label: {
-                        Label("Insights", systemImage: "chart.bar.xaxis")
+                    Menu {
+                        Toggle(isOn: $showArchived) {
+                            Label("Show archived (\(archived.count))", systemImage: "archivebox")
+                        }
+                    } label: {
+                        Label("Options", systemImage: "ellipsis.circle")
                     }
                 }
                 ToolbarItem(placement: .topBarTrailing) {
@@ -83,13 +102,14 @@ struct ItemListView: View {
                 }
             }
             .sheet(isPresented: $showingAdd) { AddItemView() }
-            .sheet(isPresented: $showingSettings) { SettingsView() }
-            .sheet(isPresented: $showingInsights) { InsightsView() }
             .onContinueUserActivity(CSSearchableItemActionType) { activity in
                 guard let raw = activity.userInfo?[CSSearchableItemActivityIdentifier] as? String,
                       let id = UUID(uuidString: raw),
                       let item = allItems.first(where: { $0.id == id }) else { return }
                 path.append(item)
+            }
+            .onChange(of: items.count) { _, _ in
+                if let filter, !presentCategories.contains(filter) { self.filter = nil }
             }
             #if DEBUG
             .onAppear {
@@ -100,12 +120,49 @@ struct ItemListView: View {
                 if DemoSeed.hasFlag("-demo-add") {
                     showingAdd = true
                 }
-                if DemoSeed.hasFlag("-demo-insights") {
-                    showingInsights = true
-                }
             }
             #endif
         }
+    }
+
+    // MARK: Header
+
+    private var chips: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 8) {
+                chip("All", symbol: "square.grid.2x2.fill", tint: Brand.indigo, selected: filter == nil) { filter = nil }
+                ForEach(presentCategories) { category in
+                    chip(category.title, symbol: category.symbol, tint: category.tint, selected: filter == category) {
+                        filter = filter == category ? nil : category
+                    }
+                }
+            }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 6)
+        }
+    }
+
+    private func chip(_ title: String, symbol: String, tint: Color, selected: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: 6) {
+                Image(systemName: symbol).font(.caption.weight(.bold))
+                Text(title).font(.subheadline.weight(.semibold))
+            }
+            .padding(.horizontal, 13)
+            .padding(.vertical, 8)
+            .foregroundStyle(selected ? Color.white : Color.primary.opacity(0.75))
+            .background {
+                if selected {
+                    Capsule().fill(LinearGradient(colors: [tint.mix(with: .white, by: 0.2), tint.mix(with: .black, by: 0.2)], startPoint: .top, endPoint: .bottom))
+                        .shadow(color: tint.opacity(0.5), radius: 8, y: 4)
+                } else {
+                    Capsule().fill(.regularMaterial)
+                        .overlay(Capsule().strokeBorder(Color.primary.opacity(0.08), lineWidth: 1))
+                }
+            }
+        }
+        .buttonStyle(.plain)
+        .sensoryFeedback(.selection, trigger: selected)
     }
 
     private var summaryCard: some View {
@@ -174,8 +231,10 @@ struct ItemListView: View {
         }
     }
 
+    // MARK: Sections
+
     @ViewBuilder
-    private func section(_ title: String, _ status: ItemStatus, _ list: [TrackedItem]) -> some View {
+    private func section(_ title: String, _ status: ItemStatus?, _ list: [TrackedItem]) -> some View {
         if !list.isEmpty {
             Section {
                 ForEach(list) { item in
@@ -187,25 +246,40 @@ struct ItemListView: View {
                     .listRowBackground(Color.clear)
                     .listRowSeparator(.hidden)
                     .swipeActions(edge: .leading, allowsFullSwipe: true) {
-                        Button {
-                            replace(item)
-                        } label: {
-                            Label("Replace", systemImage: "arrow.triangle.2.circlepath")
+                        if item.isArchived {
+                            Button { setArchived(item, false) } label: {
+                                Label("Restore", systemImage: "tray.and.arrow.up")
+                            }
+                            .tint(Brand.indigo)
+                        } else {
+                            Button { replace(item) } label: {
+                                Label("Replace", systemImage: "arrow.triangle.2.circlepath")
+                            }
+                            .tint(ItemStatus.ok.tint)
                         }
-                        .tint(ItemStatus.ok.tint)
                     }
                     .swipeActions(edge: .trailing, allowsFullSwipe: false) {
-                        Button(role: .destructive) {
-                            delete(item)
-                        } label: {
+                        Button(role: .destructive) { delete(item) } label: {
                             Label("Delete", systemImage: "trash")
+                        }
+                        if !item.isArchived {
+                            Button { setArchived(item, true) } label: {
+                                Label("Archive", systemImage: "archivebox")
+                            }
+                            .tint(.gray)
+                            if item.intervalDays > 0 {
+                                Button { snooze(item) } label: {
+                                    Label("Snooze 1 week", systemImage: "zzz")
+                                }
+                                .tint(ItemStatus.dueSoon.tint)
+                            }
                         }
                     }
                 }
             } header: {
                 HStack(spacing: 8) {
-                    Circle().fill(status.tint.gradient).frame(width: 9, height: 9)
-                        .shadow(color: status.tint.opacity(0.7), radius: 4)
+                    Circle().fill((status?.tint ?? .gray).gradient).frame(width: 9, height: 9)
+                        .shadow(color: (status?.tint ?? .gray).opacity(0.7), radius: 4)
                     Text(title.uppercased())
                         .font(.caption.weight(.heavy))
                         .tracking(0.8)
@@ -255,8 +329,24 @@ struct ItemListView: View {
         .padding(.bottom, 40)
     }
 
+    // MARK: Actions
+
     private func replace(_ item: TrackedItem) {
         item.markReplaced()
+        persist(item)
+    }
+
+    private func snooze(_ item: TrackedItem) {
+        item.snooze(days: 7)
+        persist(item)
+    }
+
+    private func setArchived(_ item: TrackedItem, _ value: Bool) {
+        item.isArchived = value
+        persist(item)
+    }
+
+    private func persist(_ item: TrackedItem) {
         try? context.save()
         WidgetBridge.refresh(from: allItems)
         Task { await NotificationScheduler.shared.reschedule(for: item) }

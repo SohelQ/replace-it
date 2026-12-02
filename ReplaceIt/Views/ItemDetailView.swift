@@ -13,24 +13,16 @@ struct ItemDetailView: View {
         List {
             Section {
                 header
-                    .listRowInsets(EdgeInsets(top: 4, leading: 0, bottom: 4, trailing: 0))
+                    .listRowInsets(EdgeInsets(top: 6, leading: 0, bottom: 6, trailing: 0))
+                    .listRowBackground(Color.clear)
+                actions
+                    .listRowInsets(EdgeInsets(top: 6, leading: 0, bottom: 6, trailing: 0))
+                    .listRowBackground(Color.clear)
+                tiles
+                    .listRowInsets(EdgeInsets(top: 6, leading: 0, bottom: 6, trailing: 0))
                     .listRowBackground(Color.clear)
             }
-
-            Section("Schedule") {
-                LabeledContent("Repeats", value: Fmt.interval(item.intervalDays))
-                LabeledContent(item.intervalDays > 0 ? "Last replaced" : "Acquired", value: Fmt.shortDate(item.lastReplacedAt))
-                if let due = item.dueDate {
-                    LabeledContent(item.intervalDays > 0 ? "Next due" : "Reaches expiry", value: Fmt.shortDate(due))
-                }
-                if item.intervalDays > 0 {
-                    LabeledContent("Replacements", value: "\(max(item.history.count, 1))")
-                }
-                if !item.brand.isEmpty {
-                    LabeledContent("Brand", value: item.brand)
-                }
-            }
-            .listRowBackground(RowFill())
+            .listRowSeparator(.hidden)
 
             if item.isExpiryTracked {
                 expirySection
@@ -53,17 +45,6 @@ struct ItemDetailView: View {
             }
 
             Section {
-                Button(action: replaceNow) {
-                    Label("Replace now", systemImage: "arrow.triangle.2.circlepath")
-                        .font(.headline)
-                        .frame(maxWidth: .infinity)
-                }
-                .buttonStyle(PrimaryButtonStyle())
-                .listRowInsets(EdgeInsets(top: 6, leading: 0, bottom: 6, trailing: 0))
-                .listRowBackground(Color.clear)
-            }
-
-            Section {
                 Button("Delete item", role: .destructive) {
                     showingDeleteAlert = true
                 }
@@ -82,6 +63,7 @@ struct ItemDetailView: View {
             ItemEditorView(existing: item)
         }
         .sensoryFeedback(.success, trigger: item.lastReplacedAt)
+        .sensoryFeedback(.impact, trigger: item.snoozedUntil)
         .alert("Delete this item?", isPresented: $showingDeleteAlert) {
             Button("Delete", role: .destructive) {
                 NotificationScheduler.shared.cancel(for: item)
@@ -103,7 +85,7 @@ struct ItemDetailView: View {
                     .frame(width: 200, height: 200)
                 LifecycleRing(fraction: item.elapsedFraction, tint: item.status.tint, lineWidth: 12)
                     .frame(width: 130, height: 130)
-                ItemGlyph(symbol: item.symbolName, tint: item.status.tint, size: 68)
+                ItemGlyph(symbol: item.symbolName, tint: item.category.tint, size: 70)
             }
             .frame(height: 150)
 
@@ -112,6 +94,12 @@ struct ItemDetailView: View {
                 if let days = item.daysUntilDue {
                     Text(Fmt.due(days))
                         .font(.system(.title2, design: .rounded).weight(.bold))
+                }
+                if !item.brand.isEmpty || item.cost > 0 {
+                    Text([item.brand, item.cost > 0 ? item.cost.formatted(.currency(code: Locale.current.currency?.identifier ?? "USD")) : ""]
+                        .filter { !$0.isEmpty }.joined(separator: " · "))
+                        .font(.footnote.weight(.medium))
+                        .foregroundStyle(.secondary)
                 }
                 Text(item.intervalDays > 0
                      ? "Replaced \(Fmt.ago(item.lastReplacedAt))"
@@ -123,6 +111,70 @@ struct ItemDetailView: View {
         .frame(maxWidth: .infinity)
         .padding(.vertical, 20)
         .card(radius: 28)
+    }
+
+    private var actions: some View {
+        VStack(spacing: 10) {
+            Button(action: replaceNow) {
+                Label("Replace now", systemImage: "arrow.triangle.2.circlepath")
+            }
+            .buttonStyle(PrimaryButtonStyle())
+
+            HStack(spacing: 10) {
+                if item.intervalDays > 0 {
+                    Menu {
+                        Button("1 week") { snooze(7) }
+                        Button("2 weeks") { snooze(14) }
+                        Button("1 month") { snooze(30) }
+                    } label: {
+                        secondaryLabel("Snooze", "zzz")
+                    }
+                }
+                Button {
+                    item.isArchived.toggle()
+                    persist()
+                    if item.isArchived { dismiss() }
+                } label: {
+                    secondaryLabel(item.isArchived ? "Restore" : "Archive", item.isArchived ? "tray.and.arrow.up" : "archivebox")
+                }
+                .buttonStyle(.plain)
+            }
+        }
+    }
+
+    private func secondaryLabel(_ title: String, _ symbol: String) -> some View {
+        Label(title, systemImage: symbol)
+            .font(.subheadline.weight(.semibold))
+            .foregroundStyle(.primary)
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 13)
+            .card(radius: 16)
+    }
+
+    private var tiles: some View {
+        LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
+            tile(item.isExpiryTracked && item.intervalDays == 0 ? "Reaches expiry" : "Next due",
+                 item.dueDate.map(Fmt.shortDate) ?? "—", "calendar", item.status.tint)
+            tile("Repeats", Fmt.interval(item.intervalDays), "repeat", Brand.indigo)
+            tile(item.intervalDays > 0 ? "Last replaced" : "Acquired", Fmt.shortDate(item.lastReplacedAt), "clock.arrow.circlepath", Brand.cyan)
+            tile("Replacements", "\(max(item.history.count - 1, 0))", "checkmark.seal.fill", ItemStatus.ok.tint)
+        }
+    }
+
+    private func tile(_ title: String, _ value: String, _ symbol: String, _ tint: Color) -> some View {
+        HStack(spacing: 10) {
+            ItemGlyph(symbol: symbol, tint: tint, size: 34)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title).font(.caption).foregroundStyle(.secondary)
+                Text(value)
+                    .font(.subheadline.weight(.bold))
+                    .minimumScaleFactor(0.8)
+                    .lineLimit(1)
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(12)
+        .card(radius: 18)
     }
 
     private var expirySection: some View {
@@ -193,6 +245,15 @@ struct ItemDetailView: View {
 
     private func replaceNow() {
         item.markReplaced()
+        persist()
+    }
+
+    private func snooze(_ days: Int) {
+        item.snooze(days: days)
+        persist()
+    }
+
+    private func persist() {
         try? context.save()
         let all = (try? context.fetch(FetchDescriptor<TrackedItem>())) ?? []
         WidgetBridge.refresh(from: all)

@@ -16,6 +16,7 @@ struct ItemEditorView: View {
     @State private var intervalUnit: IntervalUnit
     @State private var lastReplacedAt: Date
     @State private var brand: String
+    @State private var cost: Double
     @State private var notes: String
     @State private var tracksExpiry: Bool
     @State private var manufactureDate: Date
@@ -38,6 +39,7 @@ struct ItemEditorView: View {
             _intervalUnit = State(initialValue: best.unit)
             _lastReplacedAt = State(initialValue: item.lastReplacedAt)
             _brand = State(initialValue: item.brand)
+            _cost = State(initialValue: item.cost)
             _notes = State(initialValue: item.notes)
             _tracksExpiry = State(initialValue: item.expiryMonths != nil)
             _manufactureDate = State(initialValue: item.manufactureDate ?? .now)
@@ -56,6 +58,7 @@ struct ItemEditorView: View {
             _intervalUnit = State(initialValue: best.unit)
             _lastReplacedAt = State(initialValue: .now)
             _brand = State(initialValue: "")
+            _cost = State(initialValue: 0)
             _notes = State(initialValue: preset?.detail ?? "")
             _tracksExpiry = State(initialValue: preset?.expiryMonths != nil)
             _manufactureDate = State(initialValue: .now)
@@ -70,6 +73,18 @@ struct ItemEditorView: View {
         NavigationStack {
             Form {
                 Section {
+                    VStack(spacing: 10) {
+                        ItemGlyph(symbol: symbolName, tint: category.tint, size: 76)
+                        Text(name.isEmpty ? "New item" : name)
+                            .font(.system(.title3, design: .rounded).weight(.bold))
+                            .foregroundStyle(name.isEmpty ? .secondary : .primary)
+                    }
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 10)
+                    .listRowBackground(Color.clear)
+                }
+
+                Section {
                     TextField("Name", text: $name)
                     Picker("Category", selection: $category) {
                         ForEach(ItemCategory.allCases) { itemCategory in
@@ -77,6 +92,11 @@ struct ItemEditorView: View {
                         }
                     }
                     TextField("Brand (optional)", text: $brand)
+                    LabeledContent("Cost each (optional)") {
+                        TextField("0", value: $cost, format: .currency(code: Locale.current.currency?.identifier ?? "USD"))
+                            .keyboardType(.decimalPad)
+                            .multilineTextAlignment(.trailing)
+                    }
                 }
                 .listRowBackground(RowFill())
 
@@ -199,6 +219,7 @@ struct ItemEditorView: View {
         item.intervalDays = days
         item.lastReplacedAt = lastReplacedAt
         item.brand = brand.trimmingCharacters(in: .whitespaces)
+        item.cost = max(cost, 0)
         item.notes = notes
         item.manufactureDate = tracksExpiry ? manufactureDate : nil
         item.expiryMonths = tracksExpiry ? expiryYears * 12 : nil

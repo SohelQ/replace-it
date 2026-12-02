@@ -16,7 +16,17 @@ final class NotificationScheduler {
     static let shared = NotificationScheduler()
 
     private let center = UNUserNotificationCenter.current()
-    private let leadTimeDays = 14
+    static let leadDaysKey = "notifyLeadDays"
+    static let hourKey = "notifyHour"
+
+    private var leadTimeDays: Int {
+        let value = UserDefaults.standard.object(forKey: Self.leadDaysKey) as? Int ?? 14
+        return max(1, value)
+    }
+
+    private var notifyHour: Int {
+        UserDefaults.standard.object(forKey: Self.hourKey) as? Int ?? 9
+    }
 
     func requestAuthorization() async {
         _ = try? await center.requestAuthorization(options: [.alert, .sound, .badge])
@@ -49,7 +59,7 @@ final class NotificationScheduler {
                 id: "\(item.id.uuidString)-lead",
                 title: "\(item.name) due soon",
                 body: "Due in \(leadTimeDays) days. Open Replace It to log the swap.",
-                on: calendar.date(bySettingHour: 9, minute: 0, second: 0, of: leadDay) ?? leadDay
+                on: calendar.date(bySettingHour: notifyHour, minute: 0, second: 0, of: leadDay) ?? leadDay
             )
         }
 
@@ -60,7 +70,7 @@ final class NotificationScheduler {
                 body: isExpiry
                     ? "It has reached the end of its safe life. Replace it now."
                     : "It's due today. Replace it and log the date.",
-                on: calendar.date(bySettingHour: 9, minute: 0, second: 0, of: dueDay) ?? dueDay
+                on: calendar.date(bySettingHour: notifyHour, minute: 0, second: 0, of: dueDay) ?? dueDay
             )
         }
     }

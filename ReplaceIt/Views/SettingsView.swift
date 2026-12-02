@@ -5,10 +5,11 @@ import UIKit
 
 struct SettingsView: View {
     @Environment(\.modelContext) private var context
-    @Environment(\.dismiss) private var dismiss
     @Environment(SubscriptionStore.self) private var store
     @Query private var items: [TrackedItem]
 
+    @AppStorage(NotificationScheduler.leadDaysKey) private var leadDays = 14
+    @AppStorage(NotificationScheduler.hourKey) private var hour = 9
     @State private var showingDeleteAll = false
 
     private var versionText: String {
@@ -18,67 +19,90 @@ struct SettingsView: View {
         return "\(version) (\(build))"
     }
 
+    private func hourLabel(_ h: Int) -> String {
+        let date = Calendar.current.date(bySettingHour: h, minute: 0, second: 0, of: .now) ?? .now
+        return date.formatted(date: .omitted, time: .shortened)
+    }
+
+    private func row(_ symbol: String, _ tint: Color, _ title: String) -> some View {
+        HStack(spacing: 12) {
+            ItemGlyph(symbol: symbol, tint: tint, size: 30)
+            Text(title)
+        }
+    }
+
     var body: some View {
         NavigationStack {
             List {
                 Section {
                     HStack(spacing: 14) {
-                        ItemGlyph(symbol: "arrow.triangle.2.circlepath", tint: Brand.indigo, size: 52)
+                        Image("Logo")
+                            .resizable().scaledToFit()
+                            .frame(width: 60, height: 60)
+                            .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                            .shadow(color: Brand.indigo.opacity(0.5), radius: 10, y: 6)
                         VStack(alignment: .leading, spacing: 4) {
-                            Text("Replace It")
-                                .font(.headline)
-                            Text("Everything in your home that quietly expires — with a reminder before it's past its safe life.")
-                                .font(.footnote)
-                                .foregroundStyle(.secondary)
+                            Text("Replace It Premium").font(.headline)
+                            HStack(spacing: 5) {
+                                Image(systemName: "checkmark.seal.fill")
+                                Text("Active")
+                            }
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(ItemStatus.ok.tint)
                         }
                     }
                     .padding(.vertical, 4)
                 }
                 .listRowBackground(RowFill())
 
-                Section("Premium") {
-                    HStack {
-                        Label("Replace It Premium", systemImage: "checkmark.seal.fill")
-                            .foregroundStyle(ItemStatus.ok.tint)
-                        Spacer()
-                        Text("Active")
-                            .font(.subheadline.weight(.semibold))
-                            .foregroundStyle(.secondary)
-                    }
-                    Button("Manage subscription") {
+                Section("Subscription") {
+                    Button {
                         Task {
                             if let scene = UIApplication.shared.connectedScenes.first as? UIWindowScene {
                                 try? await AppStore.showManageSubscriptions(in: scene)
                             }
                         }
-                    }
-                    Button("Restore purchases") {
+                    } label: { row("creditcard.fill", Brand.indigo, "Manage subscription") }
+                    Button {
                         Task { await store.restore() }
-                    }
+                    } label: { row("arrow.clockwise", Brand.cyan, "Restore purchases") }
                 }
                 .listRowBackground(RowFill())
 
-                Section("Notifications") {
-                    Button("Open Notification Settings") {
+                Section {
+                    Picker(selection: $leadDays) {
+                        Text("3 days").tag(3)
+                        Text("1 week").tag(7)
+                        Text("2 weeks").tag(14)
+                        Text("1 month").tag(30)
+                    } label: { row("bell.badge.fill", ItemStatus.dueSoon.tint, "Remind me ahead") }
+                    Picker(selection: $hour) {
+                        ForEach([7, 8, 9, 10, 12, 18, 20], id: \.self) { Text(hourLabel($0)).tag($0) }
+                    } label: { row("clock.fill", Brand.violet, "Reminder time") }
+                    Button {
                         if let url = URL(string: UIApplication.openSettingsURLString) {
                             UIApplication.shared.open(url)
                         }
-                    }
+                    } label: { row("gearshape.fill", .gray, "Notification permissions") }
+                } header: {
+                    Text("Reminders")
+                } footer: {
+                    Text("You always get a second reminder on the day an item is due.")
                 }
                 .listRowBackground(RowFill())
 
                 Section("Data") {
-                    LabeledContent("Items tracked", value: "\(items.count)")
-                    Button("Delete all items", role: .destructive) {
+                    LabeledContent { Text("\(items.count)") } label: { row("shippingbox.fill", Brand.indigo, "Items tracked") }
+                    Button(role: .destructive) {
                         showingDeleteAll = true
-                    }
+                    } label: { row("trash.fill", ItemStatus.overdue.tint, "Delete all items") }
                 }
                 .listRowBackground(RowFill())
 
                 Section("About") {
-                    LabeledContent("Version", value: versionText)
-                    Link("Privacy Policy", destination: privacyURL)
-                    Link("Terms of Use", destination: termsURL)
+                    LabeledContent { Text(versionText) } label: { row("info.circle.fill", Brand.cyan, "Version") }
+                    Link(destination: privacyURL) { row("hand.raised.fill", ItemStatus.ok.tint, "Privacy Policy") }
+                    Link(destination: termsURL) { row("doc.text.fill", Brand.violet, "Terms of Use") }
                     Text("Intervals are sensible defaults, not manufacturer instructions. Always check the label or manual for the item you track.")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
@@ -87,12 +111,8 @@ struct SettingsView: View {
             }
             .premiumList()
             .navigationTitle("Settings")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") { dismiss() }
-                }
-            }
+            .onChange(of: leadDays) { _, _ in reschedule() }
+            .onChange(of: hour) { _, _ in reschedule() }
             .alert("Delete all items?", isPresented: $showingDeleteAll) {
                 Button("Delete All", role: .destructive) {
                     for item in items {
@@ -107,5 +127,9 @@ struct SettingsView: View {
                 Text("This removes every tracked item and its replacement history.")
             }
         }
+    }
+
+    private func reschedule() {
+        Task { await NotificationScheduler.shared.rescheduleAll(items) }
     }
 }

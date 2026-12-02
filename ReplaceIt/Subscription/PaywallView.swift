@@ -316,15 +316,3 @@ struct PaywallBackdrop: View {
         .ignoresSafeArea()
     }
 }
-
-/// Splash while the first entitlement check runs, so the paywall never flashes for subscribers.
-struct LaunchSplash: View {
-    var body: some View {
-        ZStack {
-            PaywallBackdrop()
-            Image(systemName: "arrow.triangle.2.circlepath")
-                .font(.system(size: 44, weight: .bold))
-                .foregroundStyle(.white.opacity(0.9))
-        }
-    }
-}

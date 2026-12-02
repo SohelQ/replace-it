@@ -43,6 +43,24 @@ enum Brand {
     )
 }
 
+extension ItemCategory {
+    /// Each category owns a hue so icons read at a glance.
+    var tint: Color {
+        switch self {
+        case .filters: Color(hex: 0x1FC8E8)
+        case .personal: Color(hex: 0xF16AB0)
+        case .safety: Color(hex: 0xFF5D5D)
+        case .kitchen: Color(hex: 0xFFA02E)
+        case .kids: Color(hex: 0xA07CFF)
+        case .car: Color(hex: 0x4C8DFF)
+        case .pets: Color(hex: 0xD98A52)
+        case .tech: Color(hex: 0x6C6CF5)
+        case .outdoor: Color(hex: 0x2DCB7E)
+        case .other: Color(hex: 0x8C93B8)
+        }
+    }
+}
+
 extension ItemStatus {
     var tint: Color {
         switch self {
@@ -234,7 +252,8 @@ struct LifecycleRing: View {
 
 // MARK: - Glyph
 
-/// Glossy 3D icon tile: lit gradient, bevelled edge, drop shadow in the tint colour.
+/// Premium 3D icon tile: deep gradient body, glass highlight, bevelled rim,
+/// glowing symbol and a coloured contact shadow.
 struct ItemGlyph: View {
     var symbol: String
     var tint: Color
@@ -245,37 +264,48 @@ struct ItemGlyph: View {
         // A missing SF Symbol renders as nothing, with no crash — catch it while developing.
         assert(UIImage(systemName: symbol) != nil, "Unknown SF Symbol: \(symbol)")
         #endif
-        let shape = RoundedRectangle(cornerRadius: size * 0.3, style: .continuous)
+        let radius = size * 0.31
+        let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
+        let light = tint.mix(with: .white, by: 0.38)
+        let deep = tint.mix(with: Color(hex: 0x2A1B8A), by: 0.38).mix(with: .black, by: 0.10)
         return ZStack {
             shape.fill(
-                LinearGradient(
-                    colors: [tint.mix(with: .white, by: 0.30), tint, tint.mix(with: .black, by: 0.22)],
-                    startPoint: .topLeading,
-                    endPoint: .bottomTrailing
-                )
+                LinearGradient(colors: [light, tint, deep], startPoint: .topLeading, endPoint: .bottomTrailing)
             )
+            // soft inner glow along the bottom
             shape.fill(
-                LinearGradient(
-                    colors: [Color.white.opacity(0.38), Color.white.opacity(0)],
-                    startPoint: .top,
-                    endPoint: .center
-                )
+                RadialGradient(colors: [light.opacity(0.55), .clear], center: .bottomTrailing, startRadius: 0, endRadius: size * 0.8)
             )
+            // glass highlight cap
+            shape
+                .fill(LinearGradient(colors: [Color.white.opacity(0.55), Color.white.opacity(0.0)], startPoint: .top, endPoint: .center))
+                .padding(size * 0.035)
+                .mask(alignment: .top) { Rectangle().frame(height: size * 0.52) }
+            // bevel rim
             shape.strokeBorder(
                 LinearGradient(
-                    colors: [Color.white.opacity(0.7), Color.white.opacity(0.05), Color.black.opacity(0.15)],
-                    startPoint: .top,
-                    endPoint: .bottom
+                    colors: [Color.white.opacity(0.85), Color.white.opacity(0.08), Color.white.opacity(0.35)],
+                    startPoint: .top, endPoint: .bottom
                 ),
-                lineWidth: 1
+                lineWidth: max(1, size * 0.02)
             )
-            Image(systemName: symbol)
-                .font(.system(size: size * 0.44, weight: .semibold))
-                .foregroundStyle(.white)
-                .shadow(color: .black.opacity(0.25), radius: 2, y: 2)
+            ZStack {
+                Image(systemName: symbol)
+                    .font(.system(size: size * 0.45, weight: .bold))
+                    .foregroundStyle(tint.mix(with: .black, by: 0.5).opacity(0.55))
+                    .blur(radius: size * 0.03)
+                    .offset(y: size * 0.035)
+                Image(systemName: symbol)
+                    .font(.system(size: size * 0.45, weight: .bold))
+                    .foregroundStyle(
+                        LinearGradient(colors: [.white, Color.white.opacity(0.82)], startPoint: .top, endPoint: .bottom)
+                    )
+            }
+            .symbolRenderingMode(.hierarchical)
         }
         .frame(width: size, height: size)
-        .shadow(color: tint.opacity(0.45), radius: size * 0.2, y: size * 0.12)
+        .shadow(color: deep.opacity(0.55), radius: size * 0.22, y: size * 0.16)
+        .shadow(color: .black.opacity(0.12), radius: 1, y: 1)
     }
 }
 

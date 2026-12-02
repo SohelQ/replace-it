@@ -66,6 +66,11 @@ final class TrackedItem {
     var childHeightCm: Double = 0
     var childWeightKg: Double = 0
 
+    /// What one replacement costs, for the spend insight. `0` means not set.
+    var cost: Double = 0
+    /// Postpones an interval reminder until this date (never past a hard expiry).
+    var snoozedUntil: Date?
+
     init(
         name: String,
         category: ItemCategory = .other,
@@ -102,8 +107,11 @@ extension TrackedItem {
     }
 
     var intervalDueDate: Date? {
-        guard intervalDays > 0 else { return nil }
-        return Calendar.current.date(byAdding: .day, value: intervalDays, to: lastReplacedAt)
+        guard intervalDays > 0,
+              let base = Calendar.current.date(byAdding: .day, value: intervalDays, to: lastReplacedAt)
+        else { return nil }
+        if let snoozedUntil, snoozedUntil > base { return snoozedUntil }
+        return base
     }
 
     /// Whichever comes first: the replacement interval or the hard expiry date.
@@ -147,5 +155,11 @@ extension TrackedItem {
     func markReplaced(on date: Date = .now) {
         history.append(date)
         lastReplacedAt = date
+        snoozedUntil = nil
+    }
+
+    func snooze(days: Int) {
+        guard intervalDays > 0 else { return }
+        snoozedUntil = Calendar.current.date(byAdding: .day, value: days, to: .now)
     }
 }

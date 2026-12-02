@@ -5,7 +5,7 @@ struct ItemRow: View {
 
     var body: some View {
         HStack(spacing: 14) {
-            ItemGlyph(symbol: item.symbolName, tint: item.status.tint, size: 48)
+            ItemGlyph(symbol: item.symbolName, tint: item.category.tint, size: 50)
 
             VStack(alignment: .leading, spacing: 5) {
                 Text(item.name)

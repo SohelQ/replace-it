@@ -40,18 +40,44 @@ struct ReplaceItApp: App {
     }
 }
 
-/// Gates the app on an active subscription.
+/// Splash → one-time welcome → paywall or app.
 struct RootView: View {
     @Environment(SubscriptionStore.self) private var store
+    @AppStorage("hasOnboarded") private var hasOnboarded = false
+    @State private var splashDone = false
+
+    private var holdSplash: Bool {
+        #if DEBUG
+        return DemoSeed.hasFlag("-demo-splash")
+        #else
+        return false
+        #endif
+    }
 
     var body: some View {
-        Group {
-            switch store.access {
-            case .checking: LaunchSplash()
-            case .subscribed: ItemListView()
-            case .locked: PaywallView()
+        ZStack {
+            if !splashDone || store.access == .checking || holdSplash {
+                SplashView().transition(.opacity)
+            } else if !hasOnboarded {
+                OnboardingView { withAnimation { hasOnboarded = true } }
+                    .transition(.opacity)
+            } else {
+                switch store.access {
+                case .subscribed: MainView().transition(.opacity)
+                default: PaywallView().transition(.opacity)
+                }
             }
         }
-        .animation(.easeInOut(duration: 0.3), value: store.access)
+        .animation(.easeInOut(duration: 0.4), value: splashDone)
+        .animation(.easeInOut(duration: 0.4), value: store.access)
+        .animation(.easeInOut(duration: 0.4), value: hasOnboarded)
+        .task {
+            #if DEBUG
+            if DemoSeed.isRequested && !DemoSeed.hasFlag("-demo-onboarding") { hasOnboarded = true }
+            if DemoSeed.hasFlag("-demo-onboarding") { hasOnboarded = false }
+            #endif
+            try? await Task.sleep(for: .seconds(2.2))
+            splashDone = true
+        }
     }
 }

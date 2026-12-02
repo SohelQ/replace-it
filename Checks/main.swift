@@ -85,5 +85,17 @@ expect("fit at 80cm/10kg", child.carSeatFit?.title ?? "nil", "Within seat limits
 child.childHeightCm = 0; child.childWeightKg = 0
 expect("no child data", child.carSeatFit == nil, true)
 
+// Snooze pushes an interval reminder out, never past a hard expiry; replacing clears it
+let snz = TrackedItem(name: "Snz", intervalDays: 30, lastReplacedAt: day(-29))
+snz.snooze(days: 14)
+expectInt("snoozed 14 days", snz.daysUntilDue, 14)
+snz.markReplaced()
+expectInt("replace clears snooze", snz.daysUntilDue, 30)
+let snzSeat = TrackedItem(name: "S2", intervalDays: 30, lastReplacedAt: day(-29),
+                          manufactureDate: month(-119), expiryMonths: 120)
+snzSeat.snooze(days: 400)
+if let d = snzSeat.daysUntilDue, d < 40 { print("  PASS  snooze capped by expiry (\(d)d)") } else { failures += 1; print("  FAIL  snooze cap") }
+
+
 print(failures == 0 ? "\nALL \(failures == 0 ? "" : "")CHECKS PASSED" : "\n\(failures) CHECK(S) FAILED")
 exit(failures == 0 ? 0 : 1)
